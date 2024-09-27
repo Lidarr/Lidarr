@@ -160,6 +160,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var isQualityUpgrade = IsQualityUpgradable(qualityProfile, currentQualities, newQuality);
             var isCustomFormatUpgrade = qualityProfile.CalculateCustomFormatScore(newCustomFormats) > qualityProfile.CalculateCustomFormatScore(currentCustomFormats);
 
+            if (currentQualities.Any() && currentQualities.All(q => IsRevisionUpgrade(q, newQuality)))
+            {
+                _logger.Debug("New quality '{0}' is a revision upgrade for '{1}'", newQuality, currentQualities.ConcatToString());
+                return true;
+            }
+
             return CheckUpgradeAllowed(qualityProfile, isQualityUpgrade, isCustomFormatUpgrade);
         }
 
