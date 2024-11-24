@@ -3,6 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -116,6 +117,39 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 new List<QualityModel> { new QualityModel(Quality.MP3_320, new Revision(version: 1)) },
                 new List<CustomFormat>(),
                 new QualityModel(Quality.FLAC, new Revision(version: 2))).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_if_quality_profile_does_not_allow_upgrades_but_format_cutoff_is_above_current_score()
+        {
+            var customFormat = new CustomFormat
+            {
+                Id = 1,
+                Name = "My Format"
+            };
+
+            var profile = new QualityProfile
+            {
+                Cutoff = Quality.MP3_320.Id,
+                MinFormatScore = 0,
+                CutoffFormatScore = 10000,
+                Items = Qualities.QualityFixture.GetDefaultQualities(),
+                FormatItems = new List<ProfileFormatItem>
+                {
+                    new ProfileFormatItem
+                    {
+                        Format = customFormat,
+                        Score = 50
+                    }
+                },
+                UpgradeAllowed = false
+            };
+
+            Subject.CutoffNotMet(
+                profile,
+                new List<QualityModel> { new QualityModel(Quality.FLAC, new Revision(version: 1)) },
+                new List<CustomFormat>(),
+                new QualityModel(Quality.FLAC, new Revision(version: 1))).Should().BeFalse();
         }
     }
 }
