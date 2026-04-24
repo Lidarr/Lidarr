@@ -65,17 +65,16 @@ namespace Lidarr.Api.V1.Calendar
                 occurrence.Description = album.Overview;
                 occurrence.Categories = album.Genres;
 
-                occurrence.Start = new CalDateTime(album.ReleaseDate.Value.ToLocalTime()) { HasTime = false };
+                occurrence.Start = new CalDateTime(album.ReleaseDate.Value, false);
                 occurrence.End = occurrence.Start;
-                occurrence.IsAllDay = true;
 
                 occurrence.Summary = $"{artist.Name} - {album.Title}";
             }
 
-            var serializer = (IStringSerializer)new SerializerFactory().Build(calendar.GetType(), new SerializationContext());
-            var icalendar = serializer.SerializeToString(calendar);
+            var serializer = new SerializerFactory().Build(calendar.GetType(), new SerializationContext()) as IStringSerializer;
+            var icalendar = serializer?.SerializeToString(calendar);
 
-            return Content(icalendar, "text/calendar");
+            return icalendar is null ? NoContent() : Content(icalendar, "text/calendar");
         }
     }
 }
