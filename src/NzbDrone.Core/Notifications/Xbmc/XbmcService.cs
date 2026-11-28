@@ -34,16 +34,11 @@ namespace NzbDrone.Core.Notifications.Xbmc
 
         public void Update(XbmcSettings settings, Artist artist)
         {
-            if (!settings.AlwaysUpdate)
+            if (CheckIfAudioPlayerOpen(settings))
             {
-                _logger.Debug("Determining if there are any active players on XBMC host: {0}", settings.Address);
-                var activePlayers = _proxy.GetActivePlayers(settings);
+                _logger.Debug("Audio is currently playing, skipping library update");
 
-                if (activePlayers.Any(a => a.Type.Equals("audio")))
-                {
-                    _logger.Debug("Audio is currently playing, skipping library update");
-                    return;
-                }
+                return;
             }
 
             UpdateLibrary(settings, artist);
@@ -51,6 +46,13 @@ namespace NzbDrone.Core.Notifications.Xbmc
 
         public void Clean(XbmcSettings settings)
         {
+            if (CheckIfAudioPlayerOpen(settings))
+            {
+                _logger.Debug("Audio is currently playing, skipping library clean");
+
+                return;
+            }
+
             _proxy.CleanLibrary(settings);
         }
 
@@ -60,7 +62,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
 
             if (!allArtists.Any())
             {
-                _logger.Debug("No Artists returned from XBMC");
+                _logger.Debug("No Artists returned from Kodi");
                 return null;
             }
 
@@ -91,11 +93,11 @@ namespace NzbDrone.Core.Notifications.Xbmc
 
                 if (artistPath != null)
                 {
-                    _logger.Debug("Updating artist {0} (Kodi Path: {1}) on XBMC host: {2}", artist, artistPath, settings.Address);
+                    _logger.Debug("Updating artist {0} (Kodi Path: {1}) on Kodi host: {2}", artist, artistPath, settings.Address);
                 }
                 else
                 {
-                    _logger.Debug("Artist {0} doesn't exist on XBMC host: {1}, Updating Entire Library",
+                    _logger.Debug("Artist {0} doesn't exist on Kodi host: {1}, Updating Entire Library",
                         artist,
                         settings.Address);
                 }
@@ -111,6 +113,19 @@ namespace NzbDrone.Core.Notifications.Xbmc
             {
                 _logger.Debug(ex, ex.Message);
             }
+        }
+
+        private bool CheckIfAudioPlayerOpen(XbmcSettings settings)
+        {
+            if (settings.AlwaysUpdate)
+            {
+                return false;
+            }
+
+            _logger.Debug("Determining if there are any active players on Kodi host: {0}", settings.Address);
+            var activePlayers = _proxy.GetActivePlayers(settings);
+
+            return activePlayers.Any(a => a.Type.Equals("audio"));
         }
 
         public ValidationFailure Test(XbmcSettings settings, string message)
