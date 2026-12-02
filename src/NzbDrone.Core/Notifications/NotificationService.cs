@@ -4,6 +4,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.MediaFiles;
@@ -358,6 +359,11 @@ namespace NzbDrone.Core.Notifications
                         TrackFiles = trackFiles,
                         Reason = reason
                     };
+                }
+                catch (ModelNotFoundException)
+                {
+                    _logger.Trace("Skipping notification for deleted files of album {0}, the album no longer exists", albumId);
+                    continue;
                 }
                 catch (Exception ex)
                 {

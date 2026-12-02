@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Music;
@@ -192,6 +193,23 @@ namespace NzbDrone.Core.Test.NotificationTests
             var definition = new NotificationDefinition { OnAlbumFileDeleteForUpgrade = true };
 
             definition.Enable.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_skip_without_error_if_album_no_longer_exists()
+        {
+            var trackFile = new TrackFile { Id = 1, AlbumId = 5 };
+
+            Mocker.GetMock<IAlbumService>()
+                  .Setup(s => s.GetAlbum(5))
+                  .Throws(new ModelNotFoundException(typeof(Album), 5));
+
+            Subject.Handle(new TrackFileDeletedEvent(trackFile, DeleteMediaFileReason.MissingFromDisk));
+
+            Subject.FlushAlbumFileDeletes();
+
+            _notification.Verify(n => n.OnAlbumFileDelete(It.IsAny<AlbumFileDeleteMessage>()), Times.Never());
+            ExceptionVerification.AssertNoUnexpectedLogs();
         }
     }
 }
