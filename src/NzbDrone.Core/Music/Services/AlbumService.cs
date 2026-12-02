@@ -429,6 +429,7 @@ namespace NzbDrone.Core.Music
         public void Handle(TrackFileDeletedEvent message)
         {
             if (message.Reason == DeleteMediaFileReason.Upgrade ||
+                message.Reason == DeleteMediaFileReason.ManualOverride ||
                 !_configService.AutoUnmonitorPreviouslyDownloadedTracks ||
                 _diskProvider.FileExists(message.TrackFile.Path) ||
                 !message.TrackFile.Tracks.Value.Any())

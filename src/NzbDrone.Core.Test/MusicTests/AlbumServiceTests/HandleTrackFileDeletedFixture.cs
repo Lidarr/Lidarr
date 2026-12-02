@@ -56,7 +56,6 @@ namespace NzbDrone.Core.Test.MusicTests.AlbumServiceTests
 
         [TestCase(DeleteMediaFileReason.MissingFromDisk)]
         [TestCase(DeleteMediaFileReason.Manual)]
-        [TestCase(DeleteMediaFileReason.ManualOverride)]
         public void should_unmonitor_album_if_autoUnmonitor_is_true(DeleteMediaFileReason reason)
         {
             GivenAutoUnmonitor(true);
@@ -82,6 +81,16 @@ namespace NzbDrone.Core.Test.MusicTests.AlbumServiceTests
             GivenAutoUnmonitor(true);
 
             Subject.Handle(new TrackFileDeletedEvent(_trackFile, DeleteMediaFileReason.Upgrade));
+
+            VerifyUnmonitored(Times.Never());
+        }
+
+        [Test]
+        public void should_leave_album_monitored_if_autoUnmonitor_is_true_and_is_for_manual_override()
+        {
+            GivenAutoUnmonitor(true);
+
+            Subject.Handle(new TrackFileDeletedEvent(_trackFile, DeleteMediaFileReason.ManualOverride));
 
             VerifyUnmonitored(Times.Never());
         }
