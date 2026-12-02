@@ -44,9 +44,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_remove_accents_from_title()
         {
-            const string title = "Carniv\u00E0le";
+            const string title = "B\u00E0nd Title";
 
-            title.CleanArtistName().Should().Be("carnivale");
+            title.CleanArtistName().Should().Be("bandtitle");
         }
 
         [TestCase("Songs of Experience (Deluxe Edition)", "Songs of Experience")]
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Be(correct);
         }
 
-        [TestCase("Discovery TV - Gold Rush : 02 Road From Hell [S04].mp4")]
+        [TestCase("Music TV - Artist Title : 02 Track Title [S04].mp4")]
         public void should_clean_up_invalid_path_characters(string postTitle)
         {
             Parser.Parser.ParseAlbumTitle(postTitle);

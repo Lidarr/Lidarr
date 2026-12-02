@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             var result = Parser.Parser.ParseAlbumTitle(title).ArtistTitleInfo;
 
-            result.Title.Should().Be("House 2004");
+            result.Title.Should().Be("Artist 2004");
         }
 
         [Test]
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             var result = Parser.Parser.ParseAlbumTitle(title).ArtistTitleInfo;
 
-            result.TitleWithoutYear.Should().Be("House");
+            result.TitleWithoutYear.Should().Be("Artist");
         }
     }
 }

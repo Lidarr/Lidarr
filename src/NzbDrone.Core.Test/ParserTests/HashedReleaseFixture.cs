@@ -41,43 +41,43 @@ namespace NzbDrone.Core.Test.ParserTests
             },
             new object[]
             {
-                @"C:\Test\Weeds.S01E10.DVDRip.XviD-Lidarr\AHFMZXGHEWD660.mp3".AsOsAgnostic(),
-                "Weeds",
+                @"C:\Test\Artist.S01E10.DVDRip.XviD-Lidarr\AHFMZXGHEWD660.mp3".AsOsAgnostic(),
+                "Artist",
                 Quality.MP3_256,
                 "Lidarr"
             },
             new object[]
             {
-                @"C:\Test\Deadwood.S02E12.1080p.BluRay.x264-Lidarr\Backup_72023S02-12.mp3".AsOsAgnostic(),
-                "Deadwood",
+                @"C:\Test\Artist.S02E12.1080p.BluRay.x264-Lidarr\Backup_72023S02-12.mp3".AsOsAgnostic(),
+                "Artist",
                 Quality.MP3_256,
                 null
             },
             new object[]
             {
-                @"C:\Test\Grimm S04E08 Chupacabra 720p WEB-DL DD5 1 H 264-ECI\123.mp3".AsOsAgnostic(),
-                "Grimm",
+                @"C:\Test\Artist S04E08 Track 720p WEB-DL DD5 1 H 264-ECI\123.mp3".AsOsAgnostic(),
+                "Artist",
                 Quality.MP3_256,
                 "ECI"
             },
             new object[]
             {
-                @"C:\Test\Grimm S04E08 Chupacabra 720p WEB-DL DD5 1 H 264-ECI\abc.mp3".AsOsAgnostic(),
-                "Grimm",
+                @"C:\Test\Artist S04E08 Track 720p WEB-DL DD5 1 H 264-ECI\abc.mp3".AsOsAgnostic(),
+                "Artist",
                 Quality.MP3_256,
                 "ECI"
             },
             new object[]
             {
-                @"C:\Test\Grimm S04E08 Chupacabra 720p WEB-DL DD5 1 H 264-ECI\b00bs.mp3".AsOsAgnostic(),
-                "Grimm",
+                @"C:\Test\Artist S04E08 Track 720p WEB-DL DD5 1 H 264-ECI\b00bs.mp3".AsOsAgnostic(),
+                "Artist",
                 Quality.MP3_256,
                 "ECI"
             },
             new object[]
             {
-                @"C:\Test\The.Good.Wife.S02E23.720p.HDTV.x264-NZBgeek/cgajsofuejsa501.mp3".AsOsAgnostic(),
-                "The Good Wife",
+                @"C:\Test\The.Artist.Title.S02E23.720p.HDTV.x264-NZBgeek/cgajsofuejsa501.mp3".AsOsAgnostic(),
+                "The Artist Title",
                 Quality.MP3_256,
                 "NZBgeek"
             }

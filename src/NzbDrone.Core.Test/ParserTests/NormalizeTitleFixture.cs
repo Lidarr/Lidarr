@@ -8,10 +8,10 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class NormalizeTitleFixture : CoreTest
     {
-        [TestCase("Conan", "conan")]
-        [TestCase("Castle (2009)", "castle2009")]
-        [TestCase("Parenthood.2010", "parenthood2010")]
-        [TestCase("Law_and_Order_SVU", "lawordersvu")]
+        [TestCase("Artist", "artist")]
+        [TestCase("Artist (2009)", "artist2009")]
+        [TestCase("Album.2010", "album2010")]
+        [TestCase("Artist_and_Band_LP", "artistbandlp")]
         public void should_normalize_artist_title(string parsedArtistName, string artistName)
         {
             var result = parsedArtistName.CleanArtistName();
@@ -116,9 +116,9 @@ namespace NzbDrone.Core.Test.ParserTests
             }
         }
 
-        [TestCase("The Office", "theoffice")]
-        [TestCase("The Tonight Show With Jay Leno", "thetonightshowwithjayleno")]
-        [TestCase("The.Daily.Show", "thedailyshow")]
+        [TestCase("The Band", "theband")]
+        [TestCase("The Tonight Band With Some Artist", "thetonightbandwithsomeartist")]
+        [TestCase("The.Daily.Band", "thedailyband")]
         public void should_not_remove_from_the_beginning_of_the_title(string parsedArtistName, string artistName)
         {
             var result = parsedArtistName.CleanArtistName();
@@ -150,12 +150,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_not_clean_trailing_a()
         {
-            "Tokyo Ghoul A".CleanArtistName().Should().Be("tokyoghoula");
+            "Artist Title A".CleanArtistName().Should().Be("artisttitlea");
         }
 
         [TestCase("3%", "3percent")]
-        [TestCase("Teen Top & 100% Outing Brothers", "teentop100percentoutingbrothers")]
-        [TestCase("Big Jay Oakerson's What's Your F@%king Deal?!", "bigjayoakersonswhatsyourfkingdeal")]
+        [TestCase("Artist Title & 100% Band Members", "artisttitle100percentbandmembers")]
+        [TestCase("Some Artist's What's That Tr@%ck?!", "someartistswhatsthattrck")]
         public void should_replace_percent_sign_with_percent_following_numbers(string input, string expected)
         {
             input.CleanArtistName().Should().Be(expected);

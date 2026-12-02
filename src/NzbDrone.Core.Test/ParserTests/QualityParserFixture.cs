@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("X-Men Soundtracks (2006-2014) AAC, 256 kbps", null, 0)]
         [TestCase("The Weeknd - The Hills - Single[iTunes Plus AAC M4A]", null, 0)]
         [TestCase("Walk the Line Soundtrack (2005) [AAC, 256 kbps]", null, 0)]
-        [TestCase("Firefly Soundtrack(2007 (2002-2003)) [AAC, 256 kbps VBR]", null, 0)]
+        [TestCase("Artist Title Soundtrack(2007 (2002-2003)) [AAC, 256 kbps VBR]", null, 0)]
         public void should_parse_aac_256_quality(string title, string desc, int bitrate)
         {
             ParseAndVerifyQuality(title, desc, bitrate, Quality.AAC_256);
