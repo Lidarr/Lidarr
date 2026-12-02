@@ -216,6 +216,47 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                    .Should().Be("Linkin.Park.1997");
         }
 
+        [TestCase("{Artist Name}", "Artist's Name", "Artist's Name")]
+        [TestCase("{Artist CleanName}", "Artist's Name", "Artists Name")]
+        [TestCase("{Artist NameThe}", "The Artist's Name", "Artist's Name, The")]
+        [TestCase("{Artist CleanNameThe}", "The Artist's Name", "Artists Name, The")]
+        [TestCase("{Track ArtistName}", "Artist's Name", "Artist's Name")]
+        [TestCase("{Track ArtistCleanName}", "Artist's Name", "Artists Name")]
+        [TestCase("{Track ArtistNameThe}", "The Artist's Name", "Artist's Name, The")]
+        [TestCase("{Track ArtistCleanNameThe}", "The Artist's Name", "Artists Name, The")]
+        public void should_match_artist_naming_examples(string format, string name, string expected)
+        {
+            _namingConfig.StandardTrackFormat = format;
+            _artist.Name = name;
+
+            Subject.BuildTrackFileName(new List<Track> { _track1 }, _artist, _album, _trackFile)
+                   .Should().Be(expected);
+        }
+
+        [TestCase("{Album Title}", "Album's Title", "Album's Title")]
+        [TestCase("{Album CleanTitle}", "Album's Title", "Albums Title")]
+        [TestCase("{Album TitleThe}", "The Album's Title", "Album's Title, The")]
+        [TestCase("{Album CleanTitleThe}", "The Album's Title", "Albums Title, The")]
+        public void should_match_album_naming_examples(string format, string title, string expected)
+        {
+            _namingConfig.StandardTrackFormat = format;
+            _album.Title = title;
+
+            Subject.BuildTrackFileName(new List<Track> { _track1 }, _artist, _album, _trackFile)
+                   .Should().Be(expected);
+        }
+
+        [TestCase("{Track Title}", "Track's Title")]
+        [TestCase("{Track CleanTitle}", "Tracks Title")]
+        public void should_match_track_naming_examples(string format, string expected)
+        {
+            _namingConfig.StandardTrackFormat = format;
+            _track1.Title = "Track's Title";
+
+            Subject.BuildTrackFileName(new List<Track> { _track1 }, _artist, _album, _trackFile)
+                   .Should().Be(expected);
+        }
+
         [Test]
         public void should_replace_Artist_Disambiguation()
         {

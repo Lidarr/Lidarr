@@ -74,10 +74,10 @@ const fileNameTokens = [
 ];
 
 const artistTokens = [
-  { token: '{Artist Name}', example: 'Artist Name' },
-  { token: '{Artist CleanName}', example: 'Artist Name' },
-  { token: '{Artist NameThe}', example: 'Artist Name, The' },
-  { token: '{Artist CleanNameThe}', example: 'Artist Name, The' },
+  { token: '{Artist Name}', example: 'Artist\'s Name' },
+  { token: '{Artist CleanName}', example: 'Artists Name' },
+  { token: '{Artist NameThe}', example: 'Artist\'s Name, The' },
+  { token: '{Artist CleanNameThe}', example: 'Artists Name, The' },
   { token: '{Artist NameFirstCharacter}', example: 'A' },
   { token: '{Artist Disambiguation}', example: 'Disambiguation' },
   { token: '{Artist Genre}', example: 'Pop' },
@@ -85,10 +85,10 @@ const artistTokens = [
 ];
 
 const albumTokens = [
-  { token: '{Album Title}', example: 'Album Title' },
-  { token: '{Album CleanTitle}', example: 'Album Title' },
-  { token: '{Album TitleThe}', example: 'Album Title, The' },
-  { token: '{Album CleanTitleThe}', example: 'Album Title, The' },
+  { token: '{Album Title}', example: 'Album\'s Title' },
+  { token: '{Album CleanTitle}', example: 'Albums Title' },
+  { token: '{Album TitleThe}', example: 'Album\'s Title, The' },
+  { token: '{Album CleanTitleThe}', example: 'Albums Title, The' },
   { token: '{Album Type}', example: 'Album Type' },
   { token: '{Album Disambiguation}', example: 'Disambiguation' },
   { token: '{Album Genre}', example: 'Rock' },
@@ -115,15 +115,15 @@ const releaseDateTokens = [
 ];
 
 const trackTitleTokens = [
-  { token: '{Track Title}', example: 'Track Title' },
-  { token: '{Track CleanTitle}', example: 'Track Title' }
+  { token: '{Track Title}', example: 'Track\'s Title' },
+  { token: '{Track CleanTitle}', example: 'Tracks Title' }
 ];
 
 const trackArtistTokens = [
-  { token: '{Track ArtistName}', example: 'Artist Name' },
-  { token: '{Track ArtistCleanName}', example: 'Artist Name' },
-  { token: '{Track ArtistNameThe}', example: 'Artist Name, The' },
-  { token: '{Track ArtistCleanNameThe}', example: 'Artist Name, The' },
+  { token: '{Track ArtistName}', example: 'Artist\'s Name' },
+  { token: '{Track ArtistCleanName}', example: 'Artists Name' },
+  { token: '{Track ArtistNameThe}', example: 'Artist\'s Name, The' },
+  { token: '{Track ArtistCleanNameThe}', example: 'Artists Name, The' },
   { token: '{Track ArtistMbId}', example: 'db92a151-1ac2-438b-bc43-b82e149ddd50' }
 ];
 
