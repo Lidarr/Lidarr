@@ -85,6 +85,14 @@ namespace NzbDrone.Core.Notifications.Synology
             }
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            if (Settings.UpdateLibrary)
+            {
+                _indexerProxy.UpdateFolder(deleteMessage.Artist.Path);
+            }
+        }
+
         public override ValidationResult Test()
         {
             var failures = new List<ValidationFailure>();

@@ -43,6 +43,11 @@ namespace NzbDrone.Core.Notifications.Twitter
             _twitterService.SendNotification($"Album Deleted: {deleteMessage.Message}", Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            _twitterService.SendNotification($"Album File Deleted: {deleteMessage.Message}", Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             _twitterService.SendNotification($"Health Issue: {healthCheck.Message}", Settings);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.TPL;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.MediaFiles;
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.Notifications
           IHandle<ArtistAddCompletedEvent>,
           IHandle<ArtistsDeletedEvent>,
           IHandle<AlbumDeletedEvent>,
+          IHandle<TrackFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
           IHandle<HealthCheckRestoredEvent>,
           IHandle<DownloadFailedEvent>,
@@ -35,13 +37,19 @@ namespace NzbDrone.Core.Notifications
     {
         private readonly INotificationFactory _notificationFactory;
         private readonly INotificationStatusService _notificationStatusService;
+        private readonly IAlbumService _albumService;
         private readonly Logger _logger;
+        private readonly Debouncer _albumFileDeleteDebouncer;
+        private readonly object _albumFileDeleteLock = new object();
+        private Dictionary<(int AlbumId, DeleteMediaFileReason Reason), List<TrackFile>> _pendingAlbumFileDeletes = new Dictionary<(int, DeleteMediaFileReason), List<TrackFile>>();
 
-        public NotificationService(INotificationFactory notificationFactory, INotificationStatusService notificationStatusService, Logger logger)
+        public NotificationService(INotificationFactory notificationFactory, INotificationStatusService notificationStatusService, IAlbumService albumService, Logger logger)
         {
             _notificationFactory = notificationFactory;
             _notificationStatusService = notificationStatusService;
+            _albumService = albumService;
             _logger = logger;
+            _albumFileDeleteDebouncer = new Debouncer(FlushAlbumFileDeletes, TimeSpan.FromSeconds(5), true);
         }
 
         private string GetMessage(Artist artist, List<Album> albums, QualityModel quality)
@@ -289,6 +297,100 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
+        public void Handle(TrackFileDeletedEvent message)
+        {
+            if (message.Reason == DeleteMediaFileReason.Upgrade)
+            {
+                return;
+            }
+
+            lock (_albumFileDeleteLock)
+            {
+                var key = (message.TrackFile.AlbumId, message.Reason);
+                if (!_pendingAlbumFileDeletes.TryGetValue(key, out var trackFiles))
+                {
+                    trackFiles = new List<TrackFile>();
+                    _pendingAlbumFileDeletes.Add(key, trackFiles);
+                }
+
+                trackFiles.Add(message.TrackFile);
+                _albumFileDeleteDebouncer.Execute();
+            }
+        }
+
+        internal void FlushAlbumFileDeletes()
+        {
+            Dictionary<(int AlbumId, DeleteMediaFileReason Reason), List<TrackFile>> pending;
+            lock (_albumFileDeleteLock)
+            {
+                if (_pendingAlbumFileDeletes.Count == 0)
+                {
+                    return;
+                }
+
+                pending = _pendingAlbumFileDeletes;
+                _pendingAlbumFileDeletes = new Dictionary<(int, DeleteMediaFileReason), List<TrackFile>>();
+            }
+
+            List<INotification> notifications;
+            try
+            {
+                notifications = _notificationFactory.OnAlbumFileDeleteEnabled();
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Unable to load notifications for deleted album files");
+                return;
+            }
+
+            if (notifications.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var ((albumId, reason), trackFiles) in pending)
+            {
+                AlbumFileDeleteMessage deleteMessage;
+                try
+                {
+                    var album = _albumService.GetAlbum(albumId);
+                    var trackFileLabel = trackFiles.Count == 1 ? "track file" : "track files";
+                    deleteMessage = new AlbumFileDeleteMessage
+                    {
+                        Message = $"{album.Title} - {trackFiles.Count} {trackFileLabel} deleted",
+                        Artist = album.Artist.Value,
+                        Album = album,
+                        TrackFiles = trackFiles,
+                        Reason = reason
+                    };
+                }
+                catch (Exception ex)
+                {
+                    _logger.Warn(ex, "Unable to prepare OnAlbumFileDelete notification for album {0}", albumId);
+                    continue;
+                }
+
+                foreach (var notification in notifications)
+                {
+                    try
+                    {
+                        if (ShouldHandleArtist(notification.Definition, deleteMessage.Artist))
+                        {
+                            notification.OnAlbumFileDelete(deleteMessage);
+                            _notificationStatusService.RecordSuccess(notification.Definition.Id);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _notificationStatusService.RecordFailure(notification.Definition.Id);
+                        _logger.Warn(ex, "Unable to send OnAlbumFileDelete notification to: " + notification.Definition.Name);
+                    }
+                }
+            }
+
+            ProcessQueue(notifications);
+        }
+
         public void Handle(HealthCheckFailedEvent message)
         {
             // Don't send health check notifications during the start up grace period,
@@ -464,9 +566,9 @@ namespace NzbDrone.Core.Notifications
             ProcessQueue();
         }
 
-        private void ProcessQueue()
+        private void ProcessQueue(IEnumerable<INotification> notifications = null)
         {
-            foreach (var notification in _notificationFactory.GetAvailableProviders())
+            foreach (var notification in notifications ?? _notificationFactory.GetAvailableProviders())
             {
                 try
                 {

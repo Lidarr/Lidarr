@@ -173,6 +173,19 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
+        public WebhookAlbumFileDeletePayload BuildOnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            return new WebhookAlbumFileDeletePayload
+            {
+                EventType = WebhookEventType.AlbumFileDelete,
+                InstanceName = _configFileProvider.InstanceName,
+                ApplicationUrl = _configService.ApplicationUrl,
+                Artist = GetArtist(deleteMessage.Artist),
+                Album = GetAlbum(deleteMessage.Album),
+                DeleteReason = deleteMessage.Reason
+            };
+        }
+
         protected WebhookHealthPayload BuildHealthPayload(HealthCheck.HealthCheck healthCheck)
         {
             return new WebhookHealthPayload

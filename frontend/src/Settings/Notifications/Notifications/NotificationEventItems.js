@@ -22,6 +22,7 @@ function NotificationEventItems(props) {
     onArtistAdd,
     onArtistDelete,
     onAlbumDelete,
+    onAlbumFileDelete,
     onHealthIssue,
     onHealthRestored,
     onDownloadFailure,
@@ -35,6 +36,7 @@ function NotificationEventItems(props) {
     supportsOnArtistAdd,
     supportsOnArtistDelete,
     supportsOnAlbumDelete,
+    supportsOnAlbumFileDelete,
     supportsOnHealthIssue,
     supportsOnHealthRestored,
     includeHealthWarnings,
@@ -164,6 +166,17 @@ function NotificationEventItems(props) {
               helpText={translate('OnAlbumDelete')}
               isDisabled={!supportsOnAlbumDelete.value}
               {...onAlbumDelete}
+              onChange={onInputChange}
+            />
+          </div>
+
+          <div>
+            <FormInputGroup
+              type={inputTypes.CHECK}
+              name="onAlbumFileDelete"
+              helpText={translate('OnAlbumFileDelete')}
+              isDisabled={!supportsOnAlbumFileDelete.value}
+              {...onAlbumFileDelete}
               onChange={onInputChange}
             />
           </div>

@@ -75,6 +75,11 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             }
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            UpdateIfEnabled(deleteMessage.Artist);
+        }
+
         private void UpdateIfEnabled(Artist artist)
         {
             _plexTvService.Ping(Settings.AuthToken);

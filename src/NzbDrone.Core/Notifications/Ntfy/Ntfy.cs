@@ -43,6 +43,11 @@ namespace NzbDrone.Core.Notifications.Ntfy
             _proxy.SendNotification(ALBUM_DELETED_TITLE_BRANDED, deleteMessage.Message, Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            _proxy.SendNotification(ALBUM_FILE_DELETED_TITLE_BRANDED, deleteMessage.Message, Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             _proxy.SendNotification(HEALTH_ISSUE_TITLE_BRANDED, healthCheck.Message, Settings);

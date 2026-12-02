@@ -41,6 +41,11 @@ namespace NzbDrone.Core.Notifications.Prowl
             _prowlProxy.SendNotification(ALBUM_DELETED_TITLE, deleteMessage.Message, Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            _prowlProxy.SendNotification(ALBUM_FILE_DELETED_TITLE, deleteMessage.Message, Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             _prowlProxy.SendNotification(HEALTH_ISSUE_TITLE, healthCheck.Message, Settings);

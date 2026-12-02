@@ -117,6 +117,22 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            var attachments = new List<Attachment>
+            {
+                new Attachment
+                {
+                    Title = deleteMessage.Album.Title,
+                    Text = deleteMessage.Message
+                }
+            };
+
+            var payload = CreatePayload("Album File Deleted", attachments);
+
+            _proxy.SendPayload(payload, Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             var attachments = new List<Attachment>

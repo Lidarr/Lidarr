@@ -291,6 +291,24 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            var album = deleteMessage.Album;
+
+            var attachments = new List<Embed>
+            {
+                new Embed
+                {
+                    Title = album.Title,
+                    Description = deleteMessage.Message
+                }
+            };
+
+            var payload = CreatePayload("Album File Deleted", attachments);
+
+            _proxy.SendPayload(payload, Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             var attachments = new List<Embed>

@@ -51,6 +51,13 @@ namespace NzbDrone.Core.Notifications.Telegram
             _proxy.SendNotification(title, deleteMessage.Message, Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            var title = Settings.IncludeAppNameInTitle ? ALBUM_FILE_DELETED_TITLE_BRANDED : ALBUM_FILE_DELETED_TITLE;
+
+            _proxy.SendNotification(title, deleteMessage.Message, Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             var title = Settings.IncludeAppNameInTitle ? HEALTH_ISSUE_TITLE_BRANDED : HEALTH_ISSUE_TITLE;

@@ -17,6 +17,7 @@ namespace NzbDrone.Core.Notifications
         List<INotification> OnArtistAddEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnArtistDeleteEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnAlbumDeleteEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnAlbumFileDeleteEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnHealthIssueEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnHealthRestoredEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnDownloadFailureEnabled(bool filterBlockedNotifications = true);
@@ -112,6 +113,16 @@ namespace NzbDrone.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnAlbumDelete).ToList();
         }
 
+        public List<INotification> OnAlbumFileDeleteEnabled(bool filterBlockedNotifications = true)
+        {
+            if (filterBlockedNotifications)
+            {
+                return FilterBlockedNotifications(GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnAlbumFileDelete)).ToList();
+            }
+
+            return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnAlbumFileDelete).ToList();
+        }
+
         public List<INotification> OnHealthIssueEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
@@ -199,6 +210,7 @@ namespace NzbDrone.Core.Notifications
             definition.SupportsOnArtistAdd = provider.SupportsOnArtistAdd;
             definition.SupportsOnArtistDelete = provider.SupportsOnArtistDelete;
             definition.SupportsOnAlbumDelete = provider.SupportsOnAlbumDelete;
+            definition.SupportsOnAlbumFileDelete = provider.SupportsOnAlbumFileDelete;
             definition.SupportsOnHealthIssue = provider.SupportsOnHealthIssue;
             definition.SupportsOnHealthRestored = provider.SupportsOnHealthRestored;
             definition.SupportsOnDownloadFailure = provider.SupportsOnDownloadFailure;

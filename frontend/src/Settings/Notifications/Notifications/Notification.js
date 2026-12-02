@@ -63,6 +63,7 @@ class Notification extends Component {
       onArtistAdd,
       onArtistDelete,
       onAlbumDelete,
+      onAlbumFileDelete,
       onHealthIssue,
       onHealthRestored,
       onDownloadFailure,
@@ -76,6 +77,7 @@ class Notification extends Component {
       supportsOnArtistAdd,
       supportsOnArtistDelete,
       supportsOnAlbumDelete,
+      supportsOnAlbumFileDelete,
       supportsOnHealthIssue,
       supportsOnHealthRestored,
       supportsOnDownloadFailure,
@@ -161,6 +163,14 @@ class Notification extends Component {
         }
 
         {
+          supportsOnAlbumFileDelete && onAlbumFileDelete ?
+            <Label kind={kinds.SUCCESS}>
+              {translate('OnAlbumFileDelete')}
+            </Label> :
+            null
+        }
+
+        {
           supportsOnHealthIssue && onHealthIssue ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnHealthIssue')}
@@ -201,7 +211,7 @@ class Notification extends Component {
         }
 
         {
-          !onGrab && !onReleaseImport && !onRename && !onTrackRetag && !onArtistAdd && !onArtistDelete && !onAlbumDelete && !onHealthIssue && !onHealthRestored && !onDownloadFailure && !onImportFailure && !onApplicationUpdate ?
+          !onGrab && !onReleaseImport && !onRename && !onTrackRetag && !onArtistAdd && !onArtistDelete && !onAlbumDelete && !onAlbumFileDelete && !onHealthIssue && !onHealthRestored && !onDownloadFailure && !onImportFailure && !onApplicationUpdate ?
             <Label
               kind={kinds.DISABLED}
               outline={true}
@@ -247,6 +257,7 @@ Notification.propTypes = {
   onArtistAdd: PropTypes.bool.isRequired,
   onArtistDelete: PropTypes.bool.isRequired,
   onAlbumDelete: PropTypes.bool.isRequired,
+  onAlbumFileDelete: PropTypes.bool.isRequired,
   onHealthIssue: PropTypes.bool.isRequired,
   onHealthRestored: PropTypes.bool.isRequired,
   onDownloadFailure: PropTypes.bool.isRequired,
@@ -260,6 +271,7 @@ Notification.propTypes = {
   supportsOnArtistAdd: PropTypes.bool.isRequired,
   supportsOnArtistDelete: PropTypes.bool.isRequired,
   supportsOnAlbumDelete: PropTypes.bool.isRequired,
+  supportsOnAlbumFileDelete: PropTypes.bool.isRequired,
   supportsOnHealthIssue: PropTypes.bool.isRequired,
   supportsOnHealthRestored: PropTypes.bool.isRequired,
   supportsOnDownloadFailure: PropTypes.bool.isRequired,

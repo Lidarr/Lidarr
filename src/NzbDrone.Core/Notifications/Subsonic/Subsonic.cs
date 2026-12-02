@@ -56,6 +56,12 @@ namespace NzbDrone.Core.Notifications.Subsonic
             Notify(Settings, ALBUM_DELETED_TITLE_BRANDED, deleteMessage.Message);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            Notify(Settings, ALBUM_FILE_DELETED_TITLE_BRANDED, deleteMessage.Message);
+            Update();
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             Notify(Settings, HEALTH_ISSUE_TITLE_BRANDED, healthCheck.Message);

@@ -48,6 +48,11 @@ namespace NzbDrone.Core.Notifications.Gotify
             SendNotification(ALBUM_DELETED_TITLE, deleteMessage.Message, deleteMessage.Album?.Artist);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            SendNotification(ALBUM_FILE_DELETED_TITLE, deleteMessage.Message, deleteMessage.Artist);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             SendNotification(HEALTH_ISSUE_TITLE, healthCheck.Message, null);

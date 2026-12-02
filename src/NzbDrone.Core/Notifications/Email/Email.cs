@@ -61,6 +61,13 @@ namespace NzbDrone.Core.Notifications.Email
             SendEmail(Settings, ALBUM_DELETED_TITLE_BRANDED, body);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            var body = $"{deleteMessage.Message}";
+
+            SendEmail(Settings, ALBUM_FILE_DELETED_TITLE_BRANDED, body);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck message)
         {
             SendEmail(Settings, HEALTH_ISSUE_TITLE_BRANDED, message.Message);

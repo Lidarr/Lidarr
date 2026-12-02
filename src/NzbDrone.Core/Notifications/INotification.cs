@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Notifications
         void OnArtistAdd(ArtistAddMessage message);
         void OnArtistDelete(ArtistDeleteMessage deleteMessage);
         void OnAlbumDelete(AlbumDeleteMessage deleteMessage);
+        void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage);
         void OnHealthIssue(HealthCheck.HealthCheck healthCheck);
         void OnHealthRestored(HealthCheck.HealthCheck previousCheck);
         void OnApplicationUpdate(ApplicationUpdateMessage updateMessage);
@@ -29,6 +30,7 @@ namespace NzbDrone.Core.Notifications
         bool SupportsOnArtistAdd { get; }
         bool SupportsOnArtistDelete { get; }
         bool SupportsOnAlbumDelete { get; }
+        bool SupportsOnAlbumFileDelete { get; }
         bool SupportsOnHealthIssue { get; }
         bool SupportsOnHealthRestored { get; }
         bool SupportsOnApplicationUpdate { get; }

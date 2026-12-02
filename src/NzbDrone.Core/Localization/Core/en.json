@@ -871,6 +871,7 @@
   "NotificationsTelegramSettingsIncludeAppNameHelpText": "Optionally prefix message title with {appName} to differentiate notifications from different applications",
   "Ok": "Ok",
   "OnAlbumDelete": "On Album Delete",
+  "OnAlbumFileDelete": "On Album File Delete",
   "OnApplicationUpdate": "On Application Update",
   "OnArtistAdd": "On Artist Add",
   "OnArtistDelete": "On Artist Delete",

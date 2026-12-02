@@ -69,6 +69,11 @@ namespace NzbDrone.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnAlbumDelete(deleteMessage), Settings);
         }
 
+        public override void OnAlbumFileDelete(AlbumFileDeleteMessage deleteMessage)
+        {
+            _proxy.SendNotification(BuildOnAlbumFileDelete(deleteMessage), Settings);
+        }
+
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             _proxy.SendNotification(BuildHealthPayload(healthCheck), Settings);
