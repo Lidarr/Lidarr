@@ -228,7 +228,7 @@ namespace Lidarr.Api.V1.Albums
                 return;
             }
 
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.TrackFile.Album.Value, true));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(_albumService.GetAlbum(message.TrackFile.AlbumId), true));
         }
     }
 }

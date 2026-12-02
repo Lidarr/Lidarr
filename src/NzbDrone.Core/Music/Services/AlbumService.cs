@@ -2,9 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Music.Events;
 using NzbDrone.Core.Parser;
@@ -47,24 +51,31 @@ namespace NzbDrone.Core.Music
     }
 
     public class AlbumService : IAlbumService,
-                                IHandle<ArtistsDeletedEvent>
+                                IHandle<ArtistsDeletedEvent>,
+                                IHandle<TrackFileDeletedEvent>
     {
         private readonly IAlbumRepository _albumRepository;
         private readonly IEventAggregator _eventAggregator;
         private readonly IMediaFileService _mediaFileService;
         private readonly IAlbumYearMatcher _yearMatcher;
+        private readonly IConfigService _configService;
+        private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public AlbumService(IAlbumRepository albumRepository,
                             IEventAggregator eventAggregator,
                             IMediaFileService mediaFileService,
                             IAlbumYearMatcher yearMatcher,
+                            IConfigService configService,
+                            IDiskProvider diskProvider,
                             Logger logger)
         {
             _albumRepository = albumRepository;
             _eventAggregator = eventAggregator;
             _mediaFileService = mediaFileService;
             _yearMatcher = yearMatcher;
+            _configService = configService;
+            _diskProvider = diskProvider;
             _logger = logger;
         }
 
@@ -412,6 +423,28 @@ namespace NzbDrone.Core.Music
         public void UpdateLastSearchTime(List<Album> albums)
         {
             _albumRepository.SetFields(albums, a => a.LastSearchTime);
+        }
+
+        [EventHandleOrder(EventHandleOrder.First)]
+        public void Handle(TrackFileDeletedEvent message)
+        {
+            if (message.Reason == DeleteMediaFileReason.Upgrade ||
+                !_configService.AutoUnmonitorPreviouslyDownloadedTracks ||
+                _diskProvider.FileExists(message.TrackFile.Path) ||
+                !message.TrackFile.Tracks.Value.Any())
+            {
+                return;
+            }
+
+            var album = _albumRepository.Find(message.TrackFile.AlbumId);
+
+            if (album == null || !album.Monitored)
+            {
+                return;
+            }
+
+            _logger.Debug("Unmonitoring album {0} after its file was deleted", album.Id);
+            _albumRepository.SetMonitoredFlat(album, false);
         }
 
         public void Handle(ArtistsDeletedEvent message)

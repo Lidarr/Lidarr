@@ -1338,6 +1338,8 @@
   "Unlimited": "Unlimited",
   "UnmappedFiles": "Unmapped Files",
   "UnmappedFilesOnly": "Unmapped Files Only",
+  "UnmonitorDeletedAlbums": "Unmonitor Deleted Albums",
+  "UnmonitorDeletedAlbumsHelpText": "Albums whose files are deleted from disk are automatically unmonitored in Lidarr",
   "Unmonitored": "Unmonitored",
   "UnmonitoredHelpText": "Include unmonitored albums in the iCal feed",
   "UnmonitoredOnly": "Unmonitored Only",
