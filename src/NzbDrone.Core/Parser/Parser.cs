@@ -200,8 +200,8 @@ namespace NzbDrone.Core.Parser
                                                                 string.Empty,
                                                                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        private static readonly Regex ReleaseGroupRegex = new Regex(@"-(?<releasegroup>[a-z0-9]+(?!.+?(?:MP3|ALAC|FLAC|WEB)))(?<!.*?MP3|ALAC|FLAC|WEB)(?:\b|[-._ ]|$)|[-._ ]\[(?<releasegroup>[a-z0-9]+)\]$",
-                                                                RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex ReleaseGroupRegex = new Regex(@"-(?<releasegroup>(?<=[._ \])]-)(?!(?:CD|DISC)\d*-|(?:MP3|M4A|AAC|ALAC|FLAC|WEB|WAV|WV|WMA|OGG|OPUS|APE|DSD|SACD|VORBIS)[a-z0-9]*-|(?:V0|V1|V2|CBR|VBR|CDRIP|CDDA|EAC|LOSSLESS|MONO|STEREO|VINYLRIP|REPACK|RERIP|PROPER|REAL|REMASTER|REMASTERED|DELUXE|LIMITED|READNFO|DIRFIX|NFOFIX|BOOTLEG|PROMO|RETAIL|VINYL|SINGLE|EP|LP)\d*-)(?>[a-z][a-z0-9]*)-(?>[a-z0-9]*[a-z][a-z0-9]*)$|[a-z0-9]+(?!.+?(?:MP3|ALAC|FLAC|WEB))(?<!.*?MP3|ALAC|FLAC|WEB))(?:\b|[-._ ]|$)|[-._ ]\[(?<releasegroup>[a-z0-9]+)\]$",
+                                                                RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private static readonly Regex AnimeReleaseGroupRegex = new Regex(@"^(?:\[(?<subgroup>(?!\s).+?(?<!\s))\](?:_|-|\s|\.)?)",
                                                                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
