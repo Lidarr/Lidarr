@@ -11,6 +11,11 @@ $fullColorGradient: rgba(244, 245, 246, 0.2);
   &:global(.colorImpaired) {
     border-left-width: 5px;
   }
+
+  &:global(.fullColor) .artistName a,
+  &:global(.fullColor) .albumTitle a {
+    color: var(--defaultColor);
+  }
 }
 
 .info,
@@ -46,6 +51,10 @@ $fullColorGradient: rgba(244, 245, 246, 0.2);
 .downloaded {
   border-left-color: var(--successColor) !important;
 
+  &:global(.fullColor) {
+    background-color: rgba(39, 194, 76, 0.4) !important;
+  }
+
   &:global(.colorImpaired) {
     border-left-color: color(#27c24c saturation(+15%)) !important;
   }
@@ -78,16 +87,32 @@ $fullColorGradient: rgba(244, 245, 246, 0.2);
 .missing {
   border-left-color: var(--dangerColor) !important;
 
+  &:global(.fullColor) {
+    background-color: rgba(240, 80, 80, 0.6) !important;
+  }
+
   &:global(.colorImpaired) {
     border-left-color: color(#f05050 saturation(+15%)) !important;
     background: repeating-linear-gradient(90deg, var(--colorImpairedGradientDark), var(--colorImpairedGradientDark) 5px, var(--colorImpairedGradient) 5px, var(--colorImpairedGradient) 10px);
+  }
+
+  &:global(.fullColor.colorImpaired) {
+    background: repeating-linear-gradient(90deg, $fullColorGradient, $fullColorGradient 5px, transparent 5px, transparent 10px);
   }
 }
 
 .unreleased {
   border-left-color: var(--primaryColor) !important;
 
+  &:global(.fullColor) {
+    background-color: rgba(93, 156, 236, 0.4) !important;
+  }
+
   &:global(.colorImpaired) {
     background: repeating-linear-gradient(90deg, var(--colorImpairedGradientDark), var(--colorImpairedGradientDark) 5px, var(--colorImpairedGradient) 5px, var(--colorImpairedGradient) 10px);
+  }
+
+  &:global(.fullColor.colorImpaired) {
+    background: repeating-linear-gradient(90deg, $fullColorGradient, $fullColorGradient 5px, transparent 5px, transparent 10px);
   }
 }

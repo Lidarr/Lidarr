@@ -10,12 +10,14 @@ function createMapStateToProps() {
     createArtistSelector(),
     createQueueItemSelector(),
     createUISettingsSelector(),
-    (artist, queueItem, uiSettings) => {
+    (state) => state.calendar.options.fullColorEvents,
+    (artist, queueItem, uiSettings, fullColorEvents) => {
       return {
         artist,
         queueItem,
         timeFormat: uiSettings.timeFormat,
-        colorImpairedMode: uiSettings.enableColorImpairedMode
+        colorImpairedMode: uiSettings.enableColorImpairedMode,
+        fullColorEvents
       };
     }
   );

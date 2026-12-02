@@ -44,7 +44,8 @@ export const defaultState = {
 
   options: {
     collapseMultipleAlbums: false,
-    showCutoffUnmetIcon: false
+    showCutoffUnmetIcon: false,
+    fullColorEvents: false
   },
 
   selectedFilterKey: 'monitored',
