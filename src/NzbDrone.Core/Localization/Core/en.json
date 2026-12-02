@@ -532,6 +532,8 @@
   "FormatTimeSpanDays": "{days}d {time}",
   "Formats": "Formats",
   "FreeSpace": "Free Space",
+  "FullColorEvents": "Full Color Events",
+  "FullColorEventsHelpText": "Altered style to color the entire event with the status color, instead of just the left edge. Does not apply to Agenda",
   "FutureAlbums": "Future Albums",
   "FutureAlbumsData": "Monitor albums currently in the database that have a release date in the future.",
   "FutureDays": "Future Days",
