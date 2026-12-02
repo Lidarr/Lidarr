@@ -182,6 +182,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Artist = GetArtist(deleteMessage.Artist),
                 Album = GetAlbum(deleteMessage.Album),
+                TrackFiles = deleteMessage.TrackFiles.ConvertAll(x => new WebhookTrackFile(x)),
                 DeleteReason = deleteMessage.Reason
             };
         }
