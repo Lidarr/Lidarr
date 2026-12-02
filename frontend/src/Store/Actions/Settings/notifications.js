@@ -109,6 +109,7 @@ export default {
         selectedSchema.onRename = selectedSchema.supportsOnRename;
         selectedSchema.onArtistAdd = selectedSchema.supportsOnArtistAdd;
         selectedSchema.onArtistDelete = selectedSchema.supportsOnArtistDelete;
+        selectedSchema.onAlbumFileDeleteForUpgrade = selectedSchema.supportsOnAlbumFileDeleteForUpgrade;
         selectedSchema.onHealthIssue = selectedSchema.supportsOnHealthIssue;
         selectedSchema.onDownloadFailure = selectedSchema.supportsOnDownloadFailure;
         selectedSchema.onImportFailure = selectedSchema.supportsOnImportFailure;

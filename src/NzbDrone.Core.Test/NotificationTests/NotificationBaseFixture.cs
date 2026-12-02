@@ -150,6 +150,7 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnApplicationUpdate.Should().BeTrue();
             notification.SupportsOnAlbumDelete.Should().BeTrue();
             notification.SupportsOnAlbumFileDelete.Should().BeTrue();
+            notification.SupportsOnAlbumFileDeleteForUpgrade.Should().BeTrue();
             notification.SupportsOnArtistDelete.Should().BeTrue();
         }
 
@@ -170,6 +171,7 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnApplicationUpdate.Should().BeFalse();
             notification.SupportsOnAlbumDelete.Should().BeFalse();
             notification.SupportsOnAlbumFileDelete.Should().BeFalse();
+            notification.SupportsOnAlbumFileDeleteForUpgrade.Should().BeFalse();
             notification.SupportsOnArtistDelete.Should().BeFalse();
         }
     }

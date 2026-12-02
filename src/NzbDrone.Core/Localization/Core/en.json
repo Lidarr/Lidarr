@@ -872,6 +872,7 @@
   "Ok": "Ok",
   "OnAlbumDelete": "On Album Delete",
   "OnAlbumFileDelete": "On Album File Delete",
+  "OnAlbumFileDeleteForUpgrade": "On Album File Delete For Upgrade",
   "OnApplicationUpdate": "On Application Update",
   "OnArtistAdd": "On Artist Add",
   "OnArtistDelete": "On Artist Delete",

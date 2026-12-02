@@ -13,6 +13,7 @@ namespace Lidarr.Api.V1.Notifications
         public bool OnArtistDelete { get; set; }
         public bool OnAlbumDelete { get; set; }
         public bool OnAlbumFileDelete { get; set; }
+        public bool OnAlbumFileDeleteForUpgrade { get; set; }
         public bool OnHealthIssue { get; set; }
         public bool OnHealthRestored { get; set; }
         public bool OnDownloadFailure { get; set; }
@@ -27,6 +28,7 @@ namespace Lidarr.Api.V1.Notifications
         public bool SupportsOnArtistDelete { get; set; }
         public bool SupportsOnAlbumDelete { get; set; }
         public bool SupportsOnAlbumFileDelete { get; set; }
+        public bool SupportsOnAlbumFileDeleteForUpgrade { get; set; }
         public bool SupportsOnHealthIssue { get; set; }
         public bool SupportsOnHealthRestored { get; set; }
         public bool IncludeHealthWarnings { get; set; }
@@ -56,6 +58,7 @@ namespace Lidarr.Api.V1.Notifications
             resource.OnArtistDelete = definition.OnArtistDelete;
             resource.OnAlbumDelete = definition.OnAlbumDelete;
             resource.OnAlbumFileDelete = definition.OnAlbumFileDelete;
+            resource.OnAlbumFileDeleteForUpgrade = definition.OnAlbumFileDeleteForUpgrade;
             resource.OnHealthIssue = definition.OnHealthIssue;
             resource.OnHealthRestored = definition.OnHealthRestored;
             resource.OnDownloadFailure = definition.OnDownloadFailure;
@@ -70,6 +73,7 @@ namespace Lidarr.Api.V1.Notifications
             resource.SupportsOnArtistDelete = definition.SupportsOnArtistDelete;
             resource.SupportsOnAlbumDelete = definition.SupportsOnAlbumDelete;
             resource.SupportsOnAlbumFileDelete = definition.SupportsOnAlbumFileDelete;
+            resource.SupportsOnAlbumFileDeleteForUpgrade = definition.SupportsOnAlbumFileDeleteForUpgrade;
             resource.SupportsOnHealthIssue = definition.SupportsOnHealthIssue;
             resource.SupportsOnHealthRestored = definition.SupportsOnHealthRestored;
             resource.IncludeHealthWarnings = definition.IncludeHealthWarnings;
@@ -98,6 +102,7 @@ namespace Lidarr.Api.V1.Notifications
             definition.OnArtistDelete = resource.OnArtistDelete;
             definition.OnAlbumDelete = resource.OnAlbumDelete;
             definition.OnAlbumFileDelete = resource.OnAlbumFileDelete;
+            definition.OnAlbumFileDeleteForUpgrade = resource.OnAlbumFileDeleteForUpgrade;
             definition.OnHealthIssue = resource.OnHealthIssue;
             definition.OnHealthRestored = resource.OnHealthRestored;
             definition.OnDownloadFailure = resource.OnDownloadFailure;
@@ -112,6 +117,7 @@ namespace Lidarr.Api.V1.Notifications
             definition.SupportsOnArtistDelete = resource.SupportsOnArtistDelete;
             definition.SupportsOnAlbumDelete = resource.SupportsOnAlbumDelete;
             definition.SupportsOnAlbumFileDelete = resource.SupportsOnAlbumFileDelete;
+            definition.SupportsOnAlbumFileDeleteForUpgrade = resource.SupportsOnAlbumFileDeleteForUpgrade;
             definition.SupportsOnHealthIssue = resource.SupportsOnHealthIssue;
             definition.SupportsOnHealthRestored = resource.SupportsOnHealthRestored;
             definition.IncludeHealthWarnings = resource.IncludeHealthWarnings;

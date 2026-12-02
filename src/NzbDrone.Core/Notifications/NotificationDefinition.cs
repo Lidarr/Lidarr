@@ -12,6 +12,7 @@ namespace NzbDrone.Core.Notifications
         public bool OnArtistDelete { get; set; }
         public bool OnAlbumDelete { get; set; }
         public bool OnAlbumFileDelete { get; set; }
+        public bool OnAlbumFileDeleteForUpgrade { get; set; }
         public bool OnHealthIssue { get; set; }
         public bool OnHealthRestored { get; set; }
         public bool OnDownloadFailure { get; set; }
@@ -26,6 +27,7 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnArtistDelete { get; set; }
         public bool SupportsOnAlbumDelete { get; set; }
         public bool SupportsOnAlbumFileDelete { get; set; }
+        public bool SupportsOnAlbumFileDeleteForUpgrade { get; set; }
         public bool SupportsOnHealthIssue { get; set; }
         public bool SupportsOnHealthRestored { get; set; }
         public bool IncludeHealthWarnings { get; set; }

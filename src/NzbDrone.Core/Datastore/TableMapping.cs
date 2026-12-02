@@ -90,6 +90,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(i => i.SupportsOnArtistDelete)
                   .Ignore(i => i.SupportsOnAlbumDelete)
                   .Ignore(i => i.SupportsOnAlbumFileDelete)
+                  .Ignore(i => i.SupportsOnAlbumFileDeleteForUpgrade)
                   .Ignore(i => i.SupportsOnHealthIssue)
                   .Ignore(i => i.SupportsOnHealthRestored)
                   .Ignore(i => i.SupportsOnDownloadFailure)

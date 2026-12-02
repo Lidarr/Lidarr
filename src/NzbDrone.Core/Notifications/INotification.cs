@@ -31,6 +31,7 @@ namespace NzbDrone.Core.Notifications
         bool SupportsOnArtistDelete { get; }
         bool SupportsOnAlbumDelete { get; }
         bool SupportsOnAlbumFileDelete { get; }
+        bool SupportsOnAlbumFileDeleteForUpgrade { get; }
         bool SupportsOnHealthIssue { get; }
         bool SupportsOnHealthRestored { get; }
         bool SupportsOnApplicationUpdate { get; }

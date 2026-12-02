@@ -130,16 +130,45 @@ namespace NzbDrone.Core.Test.NotificationTests
         }
 
         [Test]
-        public void should_skip_files_deleted_during_an_upgrade()
+        public void should_skip_files_deleted_during_an_upgrade_if_for_upgrade_is_disabled()
         {
             var album = WithAlbum(1);
             var trackFile = new TrackFile { Id = 1, AlbumId = album.Id };
+            _definition.OnAlbumFileDeleteForUpgrade = false;
 
             Subject.Handle(new TrackFileDeletedEvent(trackFile, DeleteMediaFileReason.Upgrade));
 
             Subject.FlushAlbumFileDeletes();
 
             _notification.Verify(n => n.OnAlbumFileDelete(It.IsAny<AlbumFileDeleteMessage>()), Times.Never());
+        }
+
+        [Test]
+        public void should_notify_files_deleted_during_an_upgrade_if_for_upgrade_is_enabled()
+        {
+            var album = WithAlbum(1);
+            var trackFile = new TrackFile { Id = 1, AlbumId = album.Id };
+            _definition.OnAlbumFileDeleteForUpgrade = true;
+
+            Subject.Handle(new TrackFileDeletedEvent(trackFile, DeleteMediaFileReason.Upgrade));
+
+            Subject.FlushAlbumFileDeletes();
+
+            _messages.Should().ContainSingle().Which.Reason.Should().Be(DeleteMediaFileReason.Upgrade);
+        }
+
+        [Test]
+        public void should_notify_non_upgrade_deletes_if_for_upgrade_is_disabled()
+        {
+            var album = WithAlbum(1);
+            var trackFile = new TrackFile { Id = 1, AlbumId = album.Id };
+            _definition.OnAlbumFileDeleteForUpgrade = false;
+
+            Subject.Handle(new TrackFileDeletedEvent(trackFile, DeleteMediaFileReason.Manual));
+
+            Subject.FlushAlbumFileDeletes();
+
+            _messages.Should().ContainSingle();
         }
 
         [Test]
@@ -155,6 +184,14 @@ namespace NzbDrone.Core.Test.NotificationTests
             Subject.FlushAlbumFileDeletes();
 
             _notification.Verify(n => n.OnAlbumFileDelete(It.IsAny<AlbumFileDeleteMessage>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_be_enabled_by_for_upgrade_alone()
+        {
+            var definition = new NotificationDefinition { OnAlbumFileDeleteForUpgrade = true };
+
+            definition.Enable.Should().BeFalse();
         }
     }
 }

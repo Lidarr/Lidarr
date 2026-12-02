@@ -113,6 +113,7 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnArtistDelete => HasConcreteImplementation("OnArtistDelete");
         public bool SupportsOnAlbumDelete => HasConcreteImplementation("OnAlbumDelete");
         public bool SupportsOnAlbumFileDelete => HasConcreteImplementation("OnAlbumFileDelete");
+        public bool SupportsOnAlbumFileDeleteForUpgrade => SupportsOnAlbumFileDelete;
         public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");
         public bool SupportsOnHealthRestored => HasConcreteImplementation("OnHealthRestored");
         public bool SupportsOnDownloadFailure => HasConcreteImplementation("OnDownloadFailure");

@@ -299,11 +299,6 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(TrackFileDeletedEvent message)
         {
-            if (message.Reason == DeleteMediaFileReason.Upgrade)
-            {
-                return;
-            }
-
             lock (_albumFileDeleteLock)
             {
                 var key = (message.TrackFile.AlbumId, message.Reason);
@@ -374,6 +369,11 @@ namespace NzbDrone.Core.Notifications
                 {
                     try
                     {
+                        if (reason == DeleteMediaFileReason.Upgrade && !((NotificationDefinition)notification.Definition).OnAlbumFileDeleteForUpgrade)
+                        {
+                            continue;
+                        }
+
                         if (ShouldHandleArtist(notification.Definition, deleteMessage.Artist))
                         {
                             notification.OnAlbumFileDelete(deleteMessage);

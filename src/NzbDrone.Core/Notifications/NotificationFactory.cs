@@ -211,6 +211,7 @@ namespace NzbDrone.Core.Notifications
             definition.SupportsOnArtistDelete = provider.SupportsOnArtistDelete;
             definition.SupportsOnAlbumDelete = provider.SupportsOnAlbumDelete;
             definition.SupportsOnAlbumFileDelete = provider.SupportsOnAlbumFileDelete;
+            definition.SupportsOnAlbumFileDeleteForUpgrade = provider.SupportsOnAlbumFileDeleteForUpgrade;
             definition.SupportsOnHealthIssue = provider.SupportsOnHealthIssue;
             definition.SupportsOnHealthRestored = provider.SupportsOnHealthRestored;
             definition.SupportsOnDownloadFailure = provider.SupportsOnDownloadFailure;

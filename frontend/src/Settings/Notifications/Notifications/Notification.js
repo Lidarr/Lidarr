@@ -64,6 +64,7 @@ class Notification extends Component {
       onArtistDelete,
       onAlbumDelete,
       onAlbumFileDelete,
+      onAlbumFileDeleteForUpgrade,
       onHealthIssue,
       onHealthRestored,
       onDownloadFailure,
@@ -78,6 +79,7 @@ class Notification extends Component {
       supportsOnArtistDelete,
       supportsOnAlbumDelete,
       supportsOnAlbumFileDelete,
+      supportsOnAlbumFileDeleteForUpgrade,
       supportsOnHealthIssue,
       supportsOnHealthRestored,
       supportsOnDownloadFailure,
@@ -171,6 +173,14 @@ class Notification extends Component {
         }
 
         {
+          supportsOnAlbumFileDeleteForUpgrade && onAlbumFileDelete && onAlbumFileDeleteForUpgrade ?
+            <Label kind={kinds.SUCCESS}>
+              {translate('OnAlbumFileDeleteForUpgrade')}
+            </Label> :
+            null
+        }
+
+        {
           supportsOnHealthIssue && onHealthIssue ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnHealthIssue')}
@@ -258,6 +268,7 @@ Notification.propTypes = {
   onArtistDelete: PropTypes.bool.isRequired,
   onAlbumDelete: PropTypes.bool.isRequired,
   onAlbumFileDelete: PropTypes.bool.isRequired,
+  onAlbumFileDeleteForUpgrade: PropTypes.bool.isRequired,
   onHealthIssue: PropTypes.bool.isRequired,
   onHealthRestored: PropTypes.bool.isRequired,
   onDownloadFailure: PropTypes.bool.isRequired,
@@ -272,6 +283,7 @@ Notification.propTypes = {
   supportsOnArtistDelete: PropTypes.bool.isRequired,
   supportsOnAlbumDelete: PropTypes.bool.isRequired,
   supportsOnAlbumFileDelete: PropTypes.bool.isRequired,
+  supportsOnAlbumFileDeleteForUpgrade: PropTypes.bool.isRequired,
   supportsOnHealthIssue: PropTypes.bool.isRequired,
   supportsOnHealthRestored: PropTypes.bool.isRequired,
   supportsOnDownloadFailure: PropTypes.bool.isRequired,
