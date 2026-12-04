@@ -28,6 +28,15 @@ namespace NzbDrone.Core.Test.Datastore.Converters
         }
 
         [Test]
+        public void should_read_null_links_as_empty_list()
+        {
+            Subject.SetValue(_param, null);
+            var result = Subject.Parse((string)_param.Value);
+
+            result.Should().BeEmpty();
+        }
+
+        [Test]
         public void should_sanitize_control_characters_and_invalid_surrogates_when_saving()
         {
             var links = new List<Links>

@@ -15,6 +15,12 @@ namespace NzbDrone.Core.Datastore.Converters
 
         public override void SetValue(IDbDataParameter parameter, List<Links> value)
         {
+            if (value == null)
+            {
+                base.SetValue(parameter, null);
+                return;
+            }
+
             var sanitizedLinks = value.Select(l => l == null
                     ? null
                     : new Links
