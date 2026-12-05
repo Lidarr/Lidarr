@@ -8,6 +8,7 @@
   display: flex;
   align-items: stretch;
   flex-grow: 1;
+  min-width: 0;
 }
 
 .left {
@@ -19,17 +20,22 @@
 }
 
 .right {
-  justify-content: flex-end;
+  justify-content: safe flex-end;
 }
 
 .overflowMenuButton {
   composes: menuButton from '~Components/Menu/ToolbarMenuButton.css';
-
-  &::after {
-    content: none;
-  }
 }
 
 .overflowMenuItemIcon {
   margin-right: 8px;
+}
+
+@media only screen and (max-width: $breakpointSmall) {
+  .overflowMenuButton {
+    &::after {
+      margin-left: 0;
+      content: '\25BE';
+    }
+  }
 }

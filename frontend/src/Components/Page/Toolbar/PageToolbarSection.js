@@ -10,32 +10,11 @@ import { align, icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
 import translate from 'Utilities/String/translate';
 import PageToolbarOverflowMenuItem from './PageToolbarOverflowMenuItem';
-import PageToolbarSeparator from './PageToolbarSeparator';
-import buttonStyles from './PageToolbarButton.css';
 import styles from './PageToolbarSection.css';
 
 const BUTTON_WIDTH = parseInt(dimensions.toolbarButtonWidth);
 const SEPARATOR_MARGIN = parseInt(dimensions.toolbarSeparatorMargin);
 const SEPARATOR_WIDTH = 2 * SEPARATOR_MARGIN + 1;
-
-function fitActionsToWidth(children, width) {
-  const items = React.Children.toArray(children).filter(React.isValidElement);
-  const actions = items.filter((item) => item.type !== PageToolbarSeparator);
-  const buttonCount = actions.length;
-  const separatorCount = items.length - buttonCount;
-  const slots = Math.floor(width / BUTTON_WIDTH);
-
-  // Dividers can give way first. Once the actions themselves no longer fit,
-  // one full button slot is needed for the overflow menu.
-  const visibleCount = slots < buttonCount ? Math.max(0, slots - 1) : buttonCount;
-  const showSeparators = width >= buttonCount * BUTTON_WIDTH + separatorCount * SEPARATOR_WIDTH;
-
-  return {
-    buttons: showSeparators ? items : actions.slice(0, visibleCount),
-    buttonCount,
-    overflowItems: actions.slice(visibleCount).map((item) => item.props)
-  };
-}
 
 function calculateOverflowItems(children, isMeasured, width, collapseButtons) {
   let buttonCount = 0;
@@ -78,8 +57,12 @@ function calculateOverflowItems(children, isMeasured, width, collapseButtons) {
 
   // Return all buttons if only one is being pushed to the overflow menu.
   if (buttonCount - 1 === maxButtons) {
+    const buttonsWithoutSeparators = validChildren.filter(
+      (child) => Object.keys(child.props).length > 0
+    );
+
     return {
-      buttons: validChildren,
+      buttons: buttonsWithoutSeparators,
       buttonCount,
       overflowItems: []
     };
@@ -115,7 +98,9 @@ class PageToolbarSection extends Component {
 
     this.state = {
       isMeasured: false,
-      width: 0
+      width: 0,
+      buttons: [],
+      overflowItems: []
     };
   }
 
@@ -136,8 +121,7 @@ class PageToolbarSection extends Component {
     const {
       children,
       alignContent,
-      collapseButtons,
-      reserveOverflowSpace
+      collapseButtons
     } = this.props;
 
     const {
@@ -149,9 +133,7 @@ class PageToolbarSection extends Component {
       buttons,
       buttonCount,
       overflowItems
-    } = reserveOverflowSpace ?
-      fitActionsToWidth(children, width) :
-      calculateOverflowItems(children, isMeasured, width, collapseButtons);
+    } = calculateOverflowItems(children, isMeasured, width, collapseButtons);
 
     return (
       <Measure
@@ -159,7 +141,7 @@ class PageToolbarSection extends Component {
         onMeasure={this.onMeasure}
       >
         <div
-          className={classNames(styles.sectionContainer, reserveOverflowSpace && buttonStyles.fittedActions)}
+          className={styles.sectionContainer}
           style={{
             flexGrow: buttonCount
           }}
@@ -171,11 +153,15 @@ class PageToolbarSection extends Component {
                 styles[alignContent]
               )}
               >
-                {buttons}
+                {
+                  buttons.map((button) => {
+                    return button;
+                  })
+                }
 
                 {
                   !!overflowItems.length &&
-                    <Menu keyboardNavigation={reserveOverflowSpace}>
+                    <Menu>
                       <ToolbarMenuButton
                         className={styles.overflowMenuButton}
                         iconName={icons.OVERFLOW}
@@ -214,8 +200,7 @@ class PageToolbarSection extends Component {
 PageToolbarSection.propTypes = {
   children: PropTypes.node,
   alignContent: PropTypes.oneOf([align.LEFT, align.CENTER, align.RIGHT]),
-  collapseButtons: PropTypes.bool.isRequired,
-  reserveOverflowSpace: PropTypes.bool
+  collapseButtons: PropTypes.bool.isRequired
 };
 
 PageToolbarSection.defaultProps = {

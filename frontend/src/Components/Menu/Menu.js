@@ -6,8 +6,6 @@ import { align } from 'Helpers/Props';
 import getUniqueElememtId from 'Utilities/getUniqueElementId';
 import styles from './Menu.css';
 
-const enabledItems = 'button:enabled, a[href]:not(.isDisabled)';
-
 const sharedPopperOptions = {
   modifiers: {
     preventOverflow: {
@@ -103,10 +101,6 @@ class Menu extends Component {
     window.addEventListener('scroll', this.onWindowScroll, { capture: true });
     window.addEventListener('click', this.onWindowClick);
     window.addEventListener('touchstart', this.onTouchStart);
-
-    if (this.props.keyboardNavigation) {
-      window.addEventListener('keydown', this.onMenuKeyDown);
-    }
   }
 
   _removeListener() {
@@ -114,12 +108,6 @@ class Menu extends Component {
     window.removeEventListener('scroll', this.onWindowScroll, { capture: true });
     window.removeEventListener('click', this.onWindowClick);
     window.removeEventListener('touchstart', this.onTouchStart);
-    window.removeEventListener('keydown', this.onMenuKeyDown);
-  }
-
-  closeMenu() {
-    this._removeListener();
-    this.setState({ isMenuOpen: false });
   }
 
   //
@@ -133,7 +121,8 @@ class Menu extends Component {
     }
 
     if (!menuButton.contains(event.target) && this.state.isMenuOpen) {
-      this.closeMenu();
+      this.setState({ isMenuOpen: false });
+      this._removeListener();
     }
   };
 
@@ -156,7 +145,8 @@ class Menu extends Component {
       !menuContent.contains(target) &&
       this.state.isMenuOpen
     ) {
-      this.closeMenu();
+      this.setState({ isMenuOpen: false });
+      this._removeListener();
     }
   };
 
@@ -170,51 +160,19 @@ class Menu extends Component {
     }
   };
 
-  onMenuKeyDown = (event) => {
-    if (event.key !== 'Escape' && event.key !== 'Tab') {
-      return;
-    }
-
-    const button = document.getElementById(this._menuButtonId).querySelector('button');
-    const content = document.getElementById(this._menuContentId);
-
-    if (event.target !== button && !content.contains(event.target)) {
-      return;
-    }
-
-    if (event.key === 'Tab') {
-      const items = content.querySelectorAll(enabledItems);
-      const lastInDirection = items[event.shiftKey ? 0 : items.length - 1];
-
-      if (event.target !== button && event.target !== lastInDirection) {
-        return;
-      }
-
-      // The popup is portaled. Resume the tab order at its toolbar button.
-      if (event.shiftKey && event.target !== button) {
-        event.preventDefault();
-      }
-    } else {
-      event.preventDefault();
-    }
-
-    button.focus();
-    this.closeMenu();
-  };
-
   onMenuButtonPress = () => {
+    const state = {
+      isMenuOpen: !this.state.isMenuOpen
+    };
+
     if (this.state.isMenuOpen) {
-      this.closeMenu();
-      return;
+      this._removeListener();
+    } else {
+      state.maxHeight = this.getMaxHeight();
+      this._addListener();
     }
 
-    this._addListener();
-    this.setState({ isMenuOpen: true, maxHeight: this.getMaxHeight() }, () => {
-      if (this.props.keyboardNavigation) {
-        const content = document.getElementById(this._menuContentId);
-        content.querySelector(enabledItems)?.focus();
-      }
-    });
+    this.setState(state);
   };
 
   //
@@ -224,8 +182,7 @@ class Menu extends Component {
     const {
       className,
       children,
-      alignMenu,
-      keyboardNavigation
+      alignMenu
     } = this.props;
 
     const {
@@ -237,10 +194,6 @@ class Menu extends Component {
     const button = React.cloneElement(
       childrenArray[0],
       {
-        ...(keyboardNavigation && {
-          'aria-controls': this._menuContentId,
-          'aria-expanded': isMenuOpen
-        }),
         onPress: this.onMenuButtonPress
       }
     );
@@ -267,7 +220,6 @@ class Menu extends Component {
               return React.cloneElement(
                 childrenArray[1],
                 {
-                  ...(keyboardNavigation && { id: this._menuContentId }),
                   forwardedRef: ref,
                   style: {
                     ...style,
@@ -288,8 +240,7 @@ Menu.propTypes = {
   className: PropTypes.string,
   children: PropTypes.node.isRequired,
   alignMenu: PropTypes.oneOf([align.LEFT, align.RIGHT]),
-  enforceMaxHeight: PropTypes.bool.isRequired,
-  keyboardNavigation: PropTypes.bool
+  enforceMaxHeight: PropTypes.bool.isRequired
 };
 
 Menu.defaultProps = {

@@ -1,6 +1,0 @@
-.toolbar {
-  composes: toolbar from '~Components/Page/Toolbar/PageToolbar.css';
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-}

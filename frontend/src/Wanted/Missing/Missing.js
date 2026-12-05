@@ -24,7 +24,6 @@ import removeOldSelectedState from 'Utilities/Table/removeOldSelectedState';
 import selectAll from 'Utilities/Table/selectAll';
 import toggleSelected from 'Utilities/Table/toggleSelected';
 import MissingRowConnector from './MissingRowConnector';
-import styles from './Missing.css';
 
 function getMonitoredValue(props) {
   const {
@@ -154,14 +153,17 @@ class Missing extends Component {
 
     return (
       <PageContent title={translate('Missing')}>
-        <PageToolbar className={styles.toolbar}>
-          <PageToolbarSection reserveOverflowSpace={true}>
+        <PageToolbar>
+          <PageToolbarSection>
             <PageToolbarButton
-              label={translate('SearchSelected')}
+              label={itemsSelected ? translate('SearchSelected') : translate('SearchAll')}
               iconName={icons.SEARCH}
-              isDisabled={!itemsSelected || isSearchingForMissingAlbums}
-              onPress={this.onSearchSelectedPress}
+              isSpinning={isSearchingForMissingAlbums}
+              isDisabled={!items.length || isSearchingForMissingAlbums}
+              onPress={itemsSelected ? this.onSearchSelectedPress : this.onSearchAllMissingPress}
             />
+
+            <PageToolbarSeparator />
 
             <PageToolbarButton
               label={isShowingMonitored ? translate('IsShowingMonitoredUnmonitorSelected') : translate('IsShowingMonitoredMonitorSelected')}
@@ -174,16 +176,6 @@ class Missing extends Component {
             <PageToolbarSeparator />
 
             <PageToolbarButton
-              label={translate('SearchAll')}
-              iconName={icons.SEARCH}
-              isDisabled={!items.length}
-              isSpinning={isSearchingForMissingAlbums}
-              onPress={this.onSearchAllMissingPress}
-            />
-
-            <PageToolbarSeparator />
-
-            <PageToolbarButton
               label={translate('ManualImport')}
               iconName={icons.INTERACTIVE}
               onPress={this.onInteractiveImportPress}
@@ -191,7 +183,7 @@ class Missing extends Component {
 
           </PageToolbarSection>
 
-          <PageToolbarSection alignContent={align.RIGHT} collapseButtons={false}>
+          <PageToolbarSection alignContent={align.RIGHT}>
             <TableOptionsModalWrapper
               {...otherProps}
               columns={columns}
