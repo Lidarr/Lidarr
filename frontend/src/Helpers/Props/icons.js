@@ -49,7 +49,7 @@ import {
   faDesktop as fasDesktop,
   faDownload as fasDownload,
   faEdit as fasEdit,
-  faEllipsisH as fasEllipsisH,
+  faEllipsisVertical as fasEllipsisVertical,
   faExclamationCircle as fasExclamationCircle,
   faExclamationTriangle as fasExclamationTriangle,
   faExternalLinkAlt as fasExternalLinkAlt,
@@ -181,7 +181,7 @@ export const NETWORK = fasBroadcastTower;
 export const NAVBAR_COLLAPSE = fasBars;
 export const NOT_AIRED = farClock;
 export const ORGANIZE = fasSitemap;
-export const OVERFLOW = fasEllipsisH;
+export const OVERFLOW = fasEllipsisVertical;
 export const OVERVIEW = fasThList;
 export const PAGE_FIRST = fasFastBackward;
 export const PAGE_PREVIOUS = fasBackward;

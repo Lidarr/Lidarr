@@ -155,7 +155,7 @@ class Missing extends Component {
     return (
       <PageContent title={translate('Missing')}>
         <PageToolbar className={styles.toolbar}>
-          <PageToolbarSection>
+          <PageToolbarSection reserveOverflowSpace={true}>
             <PageToolbarButton
               label={translate('SearchSelected')}
               iconName={icons.SEARCH}
@@ -191,7 +191,7 @@ class Missing extends Component {
 
           </PageToolbarSection>
 
-          <PageToolbarSection alignContent={align.RIGHT}>
+          <PageToolbarSection alignContent={align.RIGHT} collapseButtons={false}>
             <TableOptionsModalWrapper
               {...otherProps}
               columns={columns}

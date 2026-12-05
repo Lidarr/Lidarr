@@ -31,3 +31,17 @@
   font-size: $extraSmallFontSize;
   line-height: calc($extraSmallFontSize + 1px);
 }
+
+.fittedActions .toolbarButton {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+
+  padding-top: 0;
+  row-gap: 2px;
+
+  .labelContainer {
+    min-height: 24px;
+    height: auto;
+  }
+}

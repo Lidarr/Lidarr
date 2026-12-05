@@ -8,12 +8,34 @@ import ToolbarMenuButton from 'Components/Menu/ToolbarMenuButton';
 import { forEach } from 'Helpers/elementChildren';
 import { align, icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
+import translate from 'Utilities/String/translate';
 import PageToolbarOverflowMenuItem from './PageToolbarOverflowMenuItem';
+import PageToolbarSeparator from './PageToolbarSeparator';
+import buttonStyles from './PageToolbarButton.css';
 import styles from './PageToolbarSection.css';
 
 const BUTTON_WIDTH = parseInt(dimensions.toolbarButtonWidth);
 const SEPARATOR_MARGIN = parseInt(dimensions.toolbarSeparatorMargin);
 const SEPARATOR_WIDTH = 2 * SEPARATOR_MARGIN + 1;
+
+function fitActionsToWidth(children, width) {
+  const items = React.Children.toArray(children).filter(React.isValidElement);
+  const actions = items.filter((item) => item.type !== PageToolbarSeparator);
+  const buttonCount = actions.length;
+  const separatorCount = items.length - buttonCount;
+  const slots = Math.floor(width / BUTTON_WIDTH);
+
+  // Dividers can give way first. Once the actions themselves no longer fit,
+  // one full button slot is needed for the overflow menu.
+  const visibleCount = slots < buttonCount ? Math.max(0, slots - 1) : buttonCount;
+  const showSeparators = width >= buttonCount * BUTTON_WIDTH + separatorCount * SEPARATOR_WIDTH;
+
+  return {
+    buttons: showSeparators ? items : actions.slice(0, visibleCount),
+    buttonCount,
+    overflowItems: actions.slice(visibleCount).map((item) => item.props)
+  };
+}
 
 function calculateOverflowItems(children, isMeasured, width, collapseButtons) {
   let buttonCount = 0;
@@ -93,9 +115,7 @@ class PageToolbarSection extends Component {
 
     this.state = {
       isMeasured: false,
-      width: 0,
-      buttons: [],
-      overflowItems: []
+      width: 0
     };
   }
 
@@ -116,7 +136,8 @@ class PageToolbarSection extends Component {
     const {
       children,
       alignContent,
-      collapseButtons
+      collapseButtons,
+      reserveOverflowSpace
     } = this.props;
 
     const {
@@ -128,7 +149,9 @@ class PageToolbarSection extends Component {
       buttons,
       buttonCount,
       overflowItems
-    } = calculateOverflowItems(children, isMeasured, width, collapseButtons);
+    } = reserveOverflowSpace ?
+      fitActionsToWidth(children, width) :
+      calculateOverflowItems(children, isMeasured, width, collapseButtons);
 
     return (
       <Measure
@@ -136,7 +159,7 @@ class PageToolbarSection extends Component {
         onMeasure={this.onMeasure}
       >
         <div
-          className={styles.sectionContainer}
+          className={classNames(styles.sectionContainer, reserveOverflowSpace && buttonStyles.fittedActions)}
           style={{
             flexGrow: buttonCount
           }}
@@ -148,19 +171,15 @@ class PageToolbarSection extends Component {
                 styles[alignContent]
               )}
               >
-                {
-                  buttons.map((button) => {
-                    return button;
-                  })
-                }
+                {buttons}
 
                 {
                   !!overflowItems.length &&
-                    <Menu>
+                    <Menu keyboardNavigation={reserveOverflowSpace}>
                       <ToolbarMenuButton
                         className={styles.overflowMenuButton}
                         iconName={icons.OVERFLOW}
-                        text="More"
+                        text={translate('More')}
                       />
 
                       <MenuContent>
@@ -195,7 +214,8 @@ class PageToolbarSection extends Component {
 PageToolbarSection.propTypes = {
   children: PropTypes.node,
   alignContent: PropTypes.oneOf([align.LEFT, align.CENTER, align.RIGHT]),
-  collapseButtons: PropTypes.bool.isRequired
+  collapseButtons: PropTypes.bool.isRequired,
+  reserveOverflowSpace: PropTypes.bool
 };
 
 PageToolbarSection.defaultProps = {
