@@ -1,0 +1,11 @@
+.toolbar {
+  composes: toolbar from '~Components/Page/Toolbar/PageToolbar.css';
+}
+
+@media only screen and (max-width: $breakpointExtraSmall) {
+  .toolbar {
+    flex-wrap: wrap;
+    min-height: $toolbarHeight;
+    height: auto;
+  }
+}
