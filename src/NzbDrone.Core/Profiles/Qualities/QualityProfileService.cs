@@ -134,14 +134,16 @@ namespace NzbDrone.Core.Profiles.Qualities
                 Quality.FLAC,
                 Quality.ALAC,
                 Quality.FLAC_24,
-                Quality.ALAC_24);
+                Quality.ALAC_24,
+                Quality.DSD);
 
             AddDefaultProfile("Lossless",
                 Quality.FLAC,
                 Quality.FLAC,
                 Quality.ALAC,
                 Quality.FLAC_24,
-                Quality.ALAC_24);
+                Quality.ALAC_24,
+                Quality.DSD);
 
             AddDefaultProfile("Standard",
                 Quality.MP3_192,

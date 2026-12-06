@@ -44,6 +44,7 @@ namespace NzbDrone.Core.MediaFiles
             { Codec.AACVBR, "AAC" },
             { Codec.ALAC, "ALAC" },
             { Codec.APE, "APE" },
+            { Codec.DSD, "DSD" },
             { Codec.FLAC, "FLAC" },
             { Codec.MP3CBR, "MP3" },
             { Codec.MP3VBR, "MP3" },

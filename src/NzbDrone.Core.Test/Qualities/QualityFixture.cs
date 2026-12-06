@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Test.Qualities
                         new object[] { 3, Quality.MP3_256 },
                         new object[] { 4, Quality.MP3_320 },
                         new object[] { 6, Quality.FLAC },
+                        new object[] { 38, Quality.DSD },
                 };
 
         public static object[] ToIntCases =
@@ -29,6 +30,7 @@ namespace NzbDrone.Core.Test.Qualities
                         new object[] { Quality.MP3_256, 3 },
                         new object[] { Quality.MP3_320, 4 },
                         new object[] { Quality.FLAC, 6 },
+                        new object[] { Quality.DSD, 38 },
                 };
 
         [Test]

@@ -7,6 +7,7 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.MediaFiles.Dsd;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
@@ -42,6 +43,11 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMapCoversToLocal _mediaCoverService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
+
+        static AudioTagService()
+        {
+            DsdTagLibRegistration.EnsureRegistered();
+        }
 
         public AudioTagService(IConfigService configService,
                                IMediaFileService mediaFileService,
