@@ -4,6 +4,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Update;
 
@@ -18,14 +19,15 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         public void no_update_when_version_higher()
         {
             UseRealHttp();
             Subject.GetLatestUpdate("nightly", new Version(10, 0)).Should().BeNull();
         }
 
-        [Ignore("Pending linux-x86 release")]
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         public void finds_update_when_version_lower()
         {
             NotBsd();
@@ -34,6 +36,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         [Ignore("Ignore until we actually release something on Master")]
         public void should_get_master_if_branch_doesnt_exit()
         {
@@ -41,8 +44,8 @@ namespace NzbDrone.Core.Test.UpdateTests
             Subject.GetLatestUpdate("invalid_branch", new Version(0, 2)).Should().NotBeNull();
         }
 
-        [Ignore("Pending linux-x86 release")]
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         public void should_get_recent_updates()
         {
             NotBsd();
