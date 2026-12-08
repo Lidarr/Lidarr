@@ -8,10 +8,10 @@
     <PackageReference Include="Equ" Version="2.3.0" />
     <PackageReference Include="MailKit" Version="4.18.2" />
     <PackageReference Include="Polly" Version="8.9.1" />
-    <PackageReference Include="Microsoft.AspNetCore.Cryptography.KeyDerivation" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Cryptography.KeyDerivation" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
     <PackageReference Include="FluentMigrator.Runner.Core" Version="8.0.1" />
     <PackageReference Include="FluentMigrator.Runner.SQLite" Version="8.0.1" />
     <PackageReference Include="FluentMigrator.Runner.Postgres" Version="8.0.1" />
@@ -20,10 +20,10 @@
     <PackageReference Include="NLog" Version="5.5.1" />
     <PackageReference Include="NLog.Extensions.Logging" Version="5.5.0" />
     <PackageReference Include="NLog.Targets.Syslog" Version="7.0.0" />
-    <PackageReference Include="Openur.ChromaprintStatic" Version="1.6.2.14" />
+    <PackageReference Include="Openur.ChromaprintStatic" Version="1.6.2.26" />
     <PackageReference Include="Openur.TagLibSharp" Version="2.5.0.10" />
     <PackageReference Include="System.IO.Abstractions" Version="17.0.24" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
     <PackageReference Include="SpotifyAPI.Web" Version="5.1.1" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
