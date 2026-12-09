@@ -891,5 +891,6 @@
     "EditSelectedArtists": "Slet valgte filmfiler",
     "RetagSelectedArtists": "Slet valgte filmfiler",
     "DeleteSelectedCustomFormatsMessageText": "Er du sikker på, at du vil slette de valgte filmfiler?",
-    "ManageFormats": "Bruger Tilpasset Formater"
+    "ManageFormats": "Bruger Tilpasset Formater",
+    "EditSelectedImportLists": "Slet valgte filmfiler"
 }

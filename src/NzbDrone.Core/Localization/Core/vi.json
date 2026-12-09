@@ -877,5 +877,7 @@
     "RegularExpressionsCanBeTested": "Biểu thức chính quy có thể được kiểm tra",
     "DownloadWarning": "Cảnh báo tải xuống: {0}",
     "TheLogLevelDefault": "Mức nhật ký mặc định là 'Thông tin' và có thể được thay đổi trong",
-    "Any": "bất kỳ"
+    "Any": "bất kỳ",
+    "EditSelectedImportLists": "Xóa các tệp phim đã chọn",
+    "AutoTaggingRequiredHelpText": "Điều kiện {0} này phải phù hợp để áp dụng định dạng tùy chỉnh. Nếu không, một kết hợp {1} duy nhất là đủ."
 }

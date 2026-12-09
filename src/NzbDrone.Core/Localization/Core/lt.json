@@ -1,1 +1,14 @@
-{}
+{
+    "Actions": "Veiksmai",
+    "Add": "Pridėti",
+    "AddConnection": "Pridėti jungtį",
+    "AddConnectionImplementation": "Pridėti jungtį - {implementationName}",
+    "About": "Apie",
+    "20MinutesTwenty": "20 minučių: {0}",
+    "45MinutesFourtyFive": "45 minutės: {0}",
+    "Absolute": "Absoliutus",
+    "Activity": "Veikla",
+    "60MinutesSixty": "60 minučių: {0}",
+    "APIKey": "API raktas",
+    "Docker": "Docker"
+}
