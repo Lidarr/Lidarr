@@ -844,5 +844,7 @@
     "AddToDownloadQueue": "Bætt við niðurhalsröð",
     "AddedToDownloadQueue": "Bætt við niðurhalaða biðröð",
     "DownloadWarning": "Viðvörun um niðurhal: {0}",
-    "TheLogLevelDefault": "Notkunarstigið er sjálfgefið „Upplýsingar“ og er hægt að breyta því"
+    "TheLogLevelDefault": "Notkunarstigið er sjálfgefið „Upplýsingar“ og er hægt að breyta því",
+    "EditSelectedImportLists": "Eyða völdum kvikmyndaskrám",
+    "AutoTaggingRequiredHelpText": "Þetta {0} skilyrði verður að passa til að sérsniðna sniðið gildi. Annars nægir einn {1} samsvörun."
 }

@@ -856,5 +856,7 @@
     "TrackFilesCountMessage": "トラックファイルがありません",
     "TrackFiles": "トラックファイル",
     "TrackFileTagsUpdatedTooltip": "トラックファイルのタグが更新されました",
-    "TrackFileRenamedTooltip": "トラックファイルの名前が変更されました"
+    "TrackFileRenamedTooltip": "トラックファイルの名前が変更されました",
+    "EditSelectedImportLists": "選択したムービーファイルを削除する",
+    "AutoTaggingRequiredHelpText": "カスタム形式を適用するには、この{0}条件が一致する必要があります。それ以外の場合は、単一の{1}一致で十分です。"
 }

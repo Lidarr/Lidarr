@@ -1061,5 +1061,11 @@
     "TrustedNetworks": "Betrodda nätverk",
     "TrustedNetworksHelpText": "Kommaseparerad lista över IP-adresser eller nätverk i CIDR-notation där betrodda omvända proxyservrar finns. Exempel: 172.17.0.1, 10.0.0.0/8 eller fc00::/7. Lägg endast till proxyservrar som är konfigurerade att skicka rätt HTTP-huvuden.",
     "UpdateAvailableHealthCheckMessage": "En ny uppdatering finns tillgänglig: {version}",
-    "UserAgentProvidedByTheAppThatCalledTheAPI": "User-Agent som skickades av programmet som anropade API:et"
+    "UserAgentProvidedByTheAppThatCalledTheAPI": "User-Agent som skickades av programmet som anropade API:et",
+    "EditSelectedImportLists": "Redigera markerade artister",
+    "AutoTaggingRequiredHelpText": "Villkoret {0} måste matcha för att det anpassade formatet ska gälla. Annars räcker det med en enda matchning av {1}.",
+    "IndexerSettingsRejectBlocklistedTorrentHashesHelpText": "Vissa indexerare kan missa spärrade torrenthashar vid RSS-synkronisering och sökning. Aktivera detta för att avvisa sådana torrenter efter hämtningen, innan de skickas till nedladdningsklienten.",
+    "FormatAgeDay": "dagar",
+    "FormatAgeDays": "dagar",
+    "IndexerSettingsApiUrl": "API-adress"
 }

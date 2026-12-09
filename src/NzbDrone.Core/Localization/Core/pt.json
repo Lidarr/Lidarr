@@ -1116,5 +1116,6 @@
     "ResetQualityDefinitionsMessageText": "Tem a certeza que pretende limpar as definições de qualidade?",
     "SceneInformation": "Informações da Cena",
     "IndexerIdHelpText": "Especifique a qual o indexador o perfil se aplica",
-    "SceneNumberHasntBeenVerifiedYet": "Número da cena ainda não foi verificado"
+    "SceneNumberHasntBeenVerifiedYet": "Número da cena ainda não foi verificado",
+    "TestParsing": "Alerta de teste"
 }

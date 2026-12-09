@@ -894,5 +894,7 @@
     "AddedToDownloadQueue": "Adăugat la coada descărcată",
     "DownloadWarning": "Avertisment privind descărcarea: {0}",
     "TheLogLevelDefault": "Nivelul jurnalului este implicit la „Informații” și poate fi modificat în",
-    "FormatRuntimeHours": "{hours}h"
+    "FormatRuntimeHours": "{hours}h",
+    "EditSelectedImportLists": "Ștergeți fișierele film selectate",
+    "AutoTaggingRequiredHelpText": "Această condiție {0} trebuie să se potrivească pentru aplicarea formatului personalizat. În caz contrar, o singură potrivire {1} este suficientă."
 }

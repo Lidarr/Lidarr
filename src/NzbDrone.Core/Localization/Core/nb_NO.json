@@ -399,5 +399,9 @@
     "InteractiveSearch": "Interaktive Søk",
     "ResetQualityDefinitions": "Kvalitetsdefinisjoner",
     "TorrentDelayHelpText": "Forsinkelse i minutter før en release gripes fra Usenet",
-    "InteractiveSearchModalHeader": "Interaktivt Søk"
+    "InteractiveSearchModalHeader": "Interaktivt Søk",
+    "HasPendingChangesSaveChanges": "Ulagrede endringer",
+    "IsShowingMonitoredMonitorSelected": "Monitorer valgte",
+    "IndexerStatusCheckAllClientMessage": "Alle lister er utilgjengelige grunnet svikt",
+    "NotificationStatusAllClientHealthCheckMessage": "Alle lister er utilgjengelige grunnet svikt"
 }
