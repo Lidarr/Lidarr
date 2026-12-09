@@ -8,6 +8,7 @@ import ToolbarMenuButton from 'Components/Menu/ToolbarMenuButton';
 import { forEach } from 'Helpers/elementChildren';
 import { align, icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
+import translate from 'Utilities/String/translate';
 import PageToolbarOverflowMenuItem from './PageToolbarOverflowMenuItem';
 import styles from './PageToolbarSection.css';
 
@@ -56,8 +57,12 @@ function calculateOverflowItems(children, isMeasured, width, collapseButtons) {
 
   // Return all buttons if only one is being pushed to the overflow menu.
   if (buttonCount - 1 === maxButtons) {
+    const buttonsWithoutSeparators = validChildren.filter(
+      (child) => Object.keys(child.props).length > 0
+    );
+
     return {
-      buttons: validChildren,
+      buttons: buttonsWithoutSeparators,
       buttonCount,
       overflowItems: []
     };
@@ -160,7 +165,7 @@ class PageToolbarSection extends Component {
                       <ToolbarMenuButton
                         className={styles.overflowMenuButton}
                         iconName={icons.OVERFLOW}
-                        text="More"
+                        text={translate('More')}
                       />
 
                       <MenuContent>
