@@ -6,6 +6,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.MediaFiles.Dsd;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
@@ -50,6 +51,11 @@ namespace NzbDrone.Core.MediaFiles
         public bool IsValid { get; private set; }
         public QualityModel Quality { get; set; }
         public MediaInfoModel MediaInfo { get; set; }
+
+        static AudioTag()
+        {
+            DsdTagLibRegistration.EnsureRegistered();
+        }
 
         public AudioTag()
         {

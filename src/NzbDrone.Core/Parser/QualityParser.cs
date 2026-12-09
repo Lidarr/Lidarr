@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex SampleSizeRegex = new(@"\b(?:(?<S24>24[-._ ]?bit|flac24(?:[-._ ]?bit)?|tr24|24-(?:44|48|96|192)|[\[\(].*24bit.*[\]\)]))\b", RegexOptions.Compiled);
 
-        private static readonly Regex CodecRegex = new(@"\b(?:(?<MP1>MPEG Version \d(.5)? Audio, Layer 1|MP1)|(?<MP2>MPEG Version \d(.5)? Audio, Layer 2|MP2)|(?<MP3VBR>MP3.*VBR|MPEG Version \d(.5)? Audio, Layer 3 vbr)|(?<MP3CBR>MP3|MPEG Version \d(.5)? Audio, Layer 3)|(?<FLAC>(web)?flac(?:24(?:[-._ ]?bit)?)?|TR24)|(?<WAVPACK>wavpack|wv)|(?<ALAC>alac)|(?<WMA>WMA\d?)|(?<WAV>WAV|PCM)|(?<AAC>M4A|M4P|M4B|AAC|mp4a|MPEG-4 Audio(?!.*alac))|(?<OGG>OGG|OGA|Vorbis))\b|(?<APE>monkey's audio|[\[|\(].*\bape\b.*[\]|\)])|(?<OPUS>Opus Version \d(.5)? Audio|[\[|\(].*\bopus\b.*[\]|\)])",
+        private static readonly Regex CodecRegex = new(@"\b(?:(?<MP1>MPEG Version \d(.5)? Audio, Layer 1|MP1)|(?<MP2>MPEG Version \d(.5)? Audio, Layer 2|MP2)|(?<MP3VBR>MP3.*VBR|MPEG Version \d(.5)? Audio, Layer 3 vbr)|(?<MP3CBR>MP3|MPEG Version \d(.5)? Audio, Layer 3)|(?<FLAC>(web)?flac(?:24(?:[-._ ]?bit)?)?|TR24)|(?<WAVPACK>wavpack|wv)|(?<ALAC>alac)|(?<DSD>dsd(?:[-._ ]?(?:64|128|256|512|1024))?(?!\s*(?:to|->)\s*(?:flac|pcm|wav|alac|mp3))|dsf|dff|dsdiff)|(?<WMA>WMA\d?)|(?<WAV>WAV|PCM)|(?<AAC>M4A|M4P|M4B|AAC|mp4a|MPEG-4 Audio(?!.*alac))|(?<OGG>OGG|OGA|Vorbis))\b|(?<APE>monkey's audio|[\[|\(].*\bape\b.*[\]|\)])|(?<OPUS>Opus Version \d(.5)? Audio|[\[|\(].*\bopus\b.*[\]|\)])",
                                                                   RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex WebRegex = new(@"\b(?<web>WEB)(?:\b|$|[ .])",
@@ -131,6 +131,9 @@ namespace NzbDrone.Core.Parser
                     break;
                 case Codec.ALAC:
                     result.Quality = sampleSize == SampleSize.S24 ? Quality.ALAC_24 : Quality.ALAC;
+                    break;
+                case Codec.DSD:
+                    result.Quality = Quality.DSD;
                     break;
                 case Codec.WAVPACK:
                     result.Quality = Quality.WAVPACK;
@@ -273,6 +276,11 @@ namespace NzbDrone.Core.Parser
             if (match.Groups["ALAC"].Success)
             {
                 return Codec.ALAC;
+            }
+
+            if (match.Groups["DSD"].Success)
+            {
+                return Codec.DSD;
             }
 
             if (match.Groups["WMA"].Success)
@@ -518,6 +526,8 @@ namespace NzbDrone.Core.Parser
                     return sampleSize == 24 ? Quality.FLAC_24 : Quality.FLAC;
                 case Codec.ALAC:
                     return sampleSize == 24 ? Quality.ALAC_24 : Quality.ALAC;
+                case Codec.DSD:
+                    return Quality.DSD;
                 case Codec.WAVPACK:
                     return Quality.WAVPACK;
                 case Codec.APE:
@@ -658,6 +668,7 @@ namespace NzbDrone.Core.Parser
         MP3VBR,
         FLAC,
         ALAC,
+        DSD,
         APE,
         WAVPACK,
         WMA,
