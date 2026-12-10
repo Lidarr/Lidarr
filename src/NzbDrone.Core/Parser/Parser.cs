@@ -368,7 +368,16 @@ namespace NzbDrone.Core.Parser
 
                 var releaseRegex = new Regex(@"^(\W*|\b)(?<artist>" + escapedArtist + @")(\W*|\b).*(\W*|\b)(?<album>" + escapedAlbums + @")(\W*|\b)", RegexOptions.IgnoreCase);
 
+                // Some indexers put the artist at the end of the release title ("Album - Year - Artist"),
+                // so the artist-first pattern above never matches. Try the reverse order as a fallback.
+                var releaseWithArtistLastRegex = new Regex(@"^(\W*|\b)(?<album>" + escapedAlbums + @")(\W*|\b).*(\W*|\b)(?<artist>" + escapedArtist + @")(\W*|\b)", RegexOptions.IgnoreCase);
+
                 var match = releaseRegex.Matches(simpleTitle);
+
+                if (match.Count == 0)
+                {
+                    match = releaseWithArtistLastRegex.Matches(simpleTitle);
+                }
 
                 if (match.Count != 0)
                 {
