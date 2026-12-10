@@ -258,6 +258,18 @@ namespace NzbDrone.Core.Test.ParserTests
             parseResult.AlbumTitle.Should().Be("Michael Buble");
         }
 
+        [TestCase("Amos Milburn", "Great Rhythm & Blues Oldies", "Great.Rhythm.&.Blues.Oldies.-.Volume.10.-.1977.-.Amos.Milburn")]
+        [TestCase("DMA's", "The Glow", "The Glow - DMA's (2020) FLAC")]
+        [TestCase("DMA's", "The Glow", "The Glow DMA's 2020 FLAC")]
+        public void should_match_search_criteria_when_artist_is_at_the_end_of_the_title(string artist, string album, string releaseTitle)
+        {
+            GivenSearchCriteria(artist, album);
+            var parseResult = Parser.Parser.ParseAlbumTitleWithSearchCriteria(releaseTitle, _artist, _albums);
+            parseResult.Should().NotBeNull();
+            parseResult.AlbumTitle.Should().Be(album);
+            parseResult.ArtistName.Should().Be(artist);
+        }
+
         [Test]
         public void should_find_result_if_multiple_albums_in_searchcriteria()
         {
