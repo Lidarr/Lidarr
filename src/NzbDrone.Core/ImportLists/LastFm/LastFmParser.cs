@@ -9,20 +9,16 @@ namespace NzbDrone.Core.ImportLists.LastFm
 {
     public class LastFmParser : IParseImportListResponse
     {
-        private ImportListResponse _importListResponse;
-
         public IList<ImportListItemInfo> ParseResponse(ImportListResponse importListResponse)
         {
-            _importListResponse = importListResponse;
-
             var items = new List<ImportListItemInfo>();
 
-            if (!PreProcess(_importListResponse))
+            if (!PreProcess(importListResponse))
             {
                 return items;
             }
 
-            var jsonResponse = Json.Deserialize<LastFmArtistResponse>(_importListResponse.Content);
+            var jsonResponse = Json.Deserialize<LastFmArtistResponse>(importListResponse.Content);
 
             if (jsonResponse == null)
             {
@@ -63,13 +59,18 @@ namespace NzbDrone.Core.ImportLists.LastFm
         {
             if (importListResponse.HttpResponse.StatusCode != HttpStatusCode.OK)
             {
-                throw new ImportListException(importListResponse, "Import List API call resulted in an unexpected StatusCode [{0}]", importListResponse.HttpResponse.StatusCode);
+                if (Json.TryDeserialize<LastFmErrorResponse>(importListResponse.Content, out var errorResponse) && errorResponse.Error.HasValue)
+                {
+                    throw new ImportListException(importListResponse, "Last.fm API call returned an error: Code {0}, Message '{1}'", errorResponse.Error, errorResponse.Message);
+                }
+
+                throw new ImportListException(importListResponse, "Last.fm API call resulted in an unexpected StatusCode [{0}]", importListResponse.HttpResponse.StatusCode);
             }
 
             if (importListResponse.HttpResponse.Headers.ContentType != null && importListResponse.HttpResponse.Headers.ContentType.Contains("text/json") &&
                 importListResponse.HttpRequest.Headers.Accept != null && !importListResponse.HttpRequest.Headers.Accept.Contains("text/json"))
             {
-                throw new ImportListException(importListResponse, "Import List responded with html content. Site is likely blocked or unavailable.");
+                throw new ImportListException(importListResponse, "Last.fm API responded with html content. Site is likely blocked or unavailable.");
             }
 
             return true;

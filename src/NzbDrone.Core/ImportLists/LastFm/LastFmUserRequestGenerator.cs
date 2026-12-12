@@ -52,6 +52,7 @@ namespace NzbDrone.Core.ImportLists.LastFm
                 .AddQueryParam("format", "json")
                 .Accept(HttpAccept.Json)
                 .Build();
+            request.SuppressHttpError = true;
 
             yield return new ImportListRequest(request);
         }

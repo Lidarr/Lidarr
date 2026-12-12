@@ -27,7 +27,17 @@ namespace NzbDrone.Core.ImportLists.LastFm
 
         private IEnumerable<ImportListRequest> GetPagedRequests()
         {
-            yield return new ImportListRequest(string.Format("{0}&tag={1}&limit={2}&api_key={3}&format=json", Settings.BaseUrl.TrimEnd('/'), Settings.TagId, Settings.Count, Settings.ApiKey), HttpAccept.Json);
+            var request = new HttpRequestBuilder(Settings.BaseUrl)
+                .AddQueryParam("api_key", Settings.ApiKey)
+                .AddQueryParam("method", "tag.gettopartists")
+                .AddQueryParam("tag", Settings.TagId)
+                .AddQueryParam("limit", Settings.Count)
+                .AddQueryParam("format", "json")
+                .Accept(HttpAccept.Json)
+                .Build();
+            request.SuppressHttpError = true;
+
+            yield return new ImportListRequest(request);
         }
     }
 }

@@ -30,4 +30,10 @@ namespace NzbDrone.Core.ImportLists.LastFm
         public string Name { get; set; }
         public string Mbid { get; set; }
     }
+
+    public class LastFmErrorResponse
+    {
+        public int? Error { get; init; }
+        public string Message { get; init; }
+    }
 }
