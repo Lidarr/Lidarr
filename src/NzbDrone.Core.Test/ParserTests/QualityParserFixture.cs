@@ -24,6 +24,7 @@ namespace NzbDrone.Core.Test.ParserTests
             new object[] { Quality.AAC_VBR },
             new object[] { Quality.ALAC },
             new object[] { Quality.FLAC },
+            new object[] { Quality.DSD },
         };
 
         [TestCase("", "MPEG Version 1 Audio, Layer 3", 96)]
@@ -189,6 +190,47 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_wavpack_quality(string title, string desc, int bitrate)
         {
             ParseAndVerifyQuality(title, desc, bitrate, Quality.WAVPACK);
+        }
+
+        [TestCase("Artist - Album (2020) [DSD]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD64]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD128]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD256]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD512]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD1024]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD 64]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD-128]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSF]", null, 0)]
+        [TestCase("Artist - Album (2020) [DFF]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSDIFF]", null, 0)]
+        [TestCase("Artist-Album-DSD64-2020-GROUP", null, 0)]
+        [TestCase("01. Track.dsf", null, 0)]
+        [TestCase("01. Track.dff", null, 0)]
+        [TestCase("", "DSF Audio", 5644)]
+        [TestCase("", "DSDIFF Audio", 5644)]
+        [TestCase("", "DFF Audio", 5644)]
+        [TestCase("", "DSD Audio", 5644)]
+        public void should_parse_dsd_quality(string title, string desc, int bitrate)
+        {
+            ParseAndVerifyQuality(title, desc, bitrate, Quality.DSD);
+        }
+
+        [TestCase("Artist - Album (2020) [DSD2FLAC] [FLAC]", null, 0)]
+        [TestCase("Artist - Album (2020) [DSD to FLAC] [24bit-96kHz]", null, 0)]
+        [TestCase("Artist - Album (2020) [SACD] [FLAC 24-96]", null, 0)]
+        public void should_not_parse_dsd_quality(string title, string desc, int bitrate)
+        {
+            var result = QualityParser.ParseQuality(title, desc, bitrate);
+            result.Quality.Should().NotBe(Quality.DSD);
+        }
+
+        [TestCase("DSF Audio")]
+        [TestCase("DSDIFF Audio")]
+        public void should_detect_dsd_from_taglib_description(string desc)
+        {
+            var result = QualityParser.ParseQuality("01. Track", desc, 5644);
+            result.Quality.Should().Be(Quality.DSD);
+            result.QualityDetectionSource.Should().Be(QualityDetectionSource.TagLib);
         }
 
         [TestCase("Milky Chance - Sadnecessary [256 Kbps] [M4A]", null, 0)]
