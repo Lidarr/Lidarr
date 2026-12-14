@@ -1,9 +1,13 @@
 .toolbarButton {
   composes: link from '~Components/Link/Link.css';
 
-  padding-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
   width: $toolbarButtonWidth;
   text-align: center;
+  gap: 2px;
 
   &:hover {
     color: var(--toobarButtonHoverColor);
@@ -22,7 +26,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 24px;
+  min-height: 24px;
 }
 
 .label {

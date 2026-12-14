@@ -8,6 +8,7 @@
   display: flex;
   align-items: stretch;
   flex-grow: 1;
+  min-width: 0;
 }
 
 .left {
@@ -19,7 +20,7 @@
 }
 
 .right {
-  justify-content: flex-end;
+  justify-content: safe flex-end;
 }
 
 .overflowMenuButton {
