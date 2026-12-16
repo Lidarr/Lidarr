@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Download;
@@ -22,10 +23,19 @@ namespace NzbDrone.Core.IndexerSearch
 
         public void Execute(ArtistSearchCommand message)
         {
-            var decisions = _releaseSearchService.ArtistSearch(message.ArtistId, false, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
-            var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
+            ExecuteArtistSearchAsync(message).GetAwaiter().GetResult();
+        }
 
-            _logger.ProgressInfo("Artist search completed. {0} reports downloaded.", processed.Grabbed.Count);
+        internal Task ExecuteArtistSearchAsync(ArtistSearchCommand message)
+        {
+            var operation = async () =>
+            {
+                var decisions = await _releaseSearchService.ArtistSearch(message.ArtistId, false, message.Trigger == CommandTrigger.Manual, false);
+                var processed = await _processDownloadDecisions.ProcessDecisions(decisions);
+
+                _logger.ProgressInfo("Artist search completed. {0} reports downloaded.", processed.Grabbed.Count);
+            };
+            return ArtistSearchScope.Shared.RunAsync(message.ArtistId, true, operation);
         }
     }
 }
