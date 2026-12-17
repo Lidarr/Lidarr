@@ -263,7 +263,8 @@ namespace NzbDrone.Common.Http
 
         public async Task DownloadFileAsync(string url, string fileName)
         {
-            var fileNamePart = fileName + ".part";
+            // Unique per call, so concurrent downloads to the same destination don't share a partial file
+            var fileNamePart = $"{fileName}.{Guid.NewGuid():N}.part";
 
             try
             {
@@ -292,12 +293,7 @@ namespace NzbDrone.Common.Http
 
                 stopWatch.Stop();
 
-                if (File.Exists(fileName))
-                {
-                    File.Delete(fileName);
-                }
-
-                File.Move(fileNamePart, fileName);
+                File.Move(fileNamePart, fileName, true);
                 _logger.Debug("Downloading Completed. took {0:0}s", stopWatch.Elapsed.Seconds);
             }
             finally
