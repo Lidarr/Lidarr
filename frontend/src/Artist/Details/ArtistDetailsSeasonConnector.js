@@ -20,7 +20,7 @@ function createMapStateToProps() {
     createDimensionsSelector(),
     createUISettingsSelector(),
     (label, albums, artist, commands, dimensions, uiSettings) => {
-      const albumsByType = albums.items.filter(({ albumType }) => albumType === label);
+      const albumsByType = albums.items.filter(({ artistId, albumType }) => artistId === artist.id && albumType === label);
 
       return {
         items: albumsByType,

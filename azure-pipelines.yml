@@ -1212,6 +1212,8 @@ stages:
         env:
           FORCE_COLOR: 0
           YARN_CACHE_FOLDER: $(yarnCacheFolder)
+      - bash: yarn test
+        displayName: Test Lidarr Frontend
 
     - job: Analyze_Frontend
       displayName: Frontend

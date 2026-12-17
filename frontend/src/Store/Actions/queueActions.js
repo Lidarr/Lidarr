@@ -292,7 +292,7 @@ export const actionHandlers = handleThunks({
     // so we don't make a bad request to the server.
 
     if (params && !_.isEmpty(params)) {
-      fetchQueueDetailsHelper(getState, params, dispatch);
+      return fetchQueueDetailsHelper(getState, params, dispatch);
     }
   },
 

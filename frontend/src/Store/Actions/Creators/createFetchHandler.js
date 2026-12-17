@@ -4,6 +4,9 @@ import { set, update, updateItem } from '../baseActions';
 
 export default function createFetchHandler(section, url) {
   return function(getState, payload, dispatch) {
+    let isCancelled = false;
+    let isComplete = false;
+
     dispatch(set({ section, isFetching: true }));
 
     const {
@@ -18,6 +21,12 @@ export default function createFetchHandler(section, url) {
     });
 
     request.done((data) => {
+      if (isCancelled) {
+        return;
+      }
+
+      isComplete = true;
+
       dispatch(batchActions([
         id == null ? update({ section, data }) : updateItem({ section, ...data }),
 
@@ -31,6 +40,12 @@ export default function createFetchHandler(section, url) {
     });
 
     request.fail((xhr) => {
+      if (isCancelled) {
+        return;
+      }
+
+      isComplete = true;
+
       dispatch(set({
         section,
         isFetching: false,
@@ -39,6 +54,21 @@ export default function createFetchHandler(section, url) {
       }));
     });
 
-    return abortRequest;
+    return () => {
+      if (isCancelled || isComplete) {
+        return;
+      }
+
+      // Invalidate callbacks before aborting: a response may already be queued.
+      isCancelled = true;
+      abortRequest();
+
+      dispatch(set({
+        section,
+        isFetching: false,
+        isPopulated: false,
+        error: null
+      }));
+    };
   };
 }
