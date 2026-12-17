@@ -42,6 +42,8 @@ namespace NzbDrone.Common.Http
     {
         private const int MaxRedirects = 5;
 
+        private static readonly object MoveLock = new object();
+
         private readonly Logger _logger;
         private readonly IRateLimitService _rateLimitService;
         private readonly ICached<CookieContainer> _cookieContainerCache;
@@ -293,7 +295,12 @@ namespace NzbDrone.Common.Http
 
                 stopWatch.Stop();
 
-                File.Move(fileNamePart, fileName, true);
+                // Windows denies access when two moves replace the same file at once
+                lock (MoveLock)
+                {
+                    File.Move(fileNamePart, fileName, true);
+                }
+
                 _logger.Debug("Downloading Completed. took {0:0}s", stopWatch.Elapsed.Seconds);
             }
             finally
