@@ -130,6 +130,10 @@ namespace NzbDrone.Core.Parser
             // Hyphen with spaces between artist - year - album
             new Regex(@"^(?:(?<artist>.+?)(?:\s?-\s?))(?<releaseyear>\d{4})(?:\s?-\s?)(?<album>[^-]+)",
                 RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+            // [Year] Artist - Album or [Date] Artist - Album
+            new Regex(@"^\[(?<releaseyear>\d{4})(?:\.\d{2}\.\d{2})?\]\W*(?<artist>.+?)(?: - )+(?<album>.+)$",
+                RegexOptions.IgnoreCase | RegexOptions.Compiled),
         };
 
         private static readonly Regex[] RejectHashedReleasesRegex = new Regex[]
@@ -442,7 +446,9 @@ namespace NzbDrone.Core.Parser
                 var airDateMatch = AirDateRegex.Match(simpleTitle);
                 if (airDateMatch.Success)
                 {
-                    simpleTitle = airDateMatch.Groups[1].Value + airDateMatch.Groups["airyear"].Value + "." + airDateMatch.Groups["airmonth"].Value + "." + airDateMatch.Groups["airday"].Value;
+                    // Normalize the date in place; truncating everything after it drops the artist and album when the date leads the title
+                    var airDate = airDateMatch.Groups[2];
+                    simpleTitle = simpleTitle.Substring(0, airDate.Index) + airDateMatch.Groups["airyear"].Value + "." + airDateMatch.Groups["airmonth"].Value + "." + airDateMatch.Groups["airday"].Value + simpleTitle.Substring(airDate.Index + airDate.Length);
                 }
 
                 var sixDigitAirDateMatch = SixDigitAirDateRegex.Match(simpleTitle);
