@@ -179,6 +179,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Guru - Jazzmatazz, Volume 3: Streetsoul (2000) [Album] [FLAC Lossless / CD / Log (100%) / Cue]", "Guru", "Jazzmatazz, Volume 3: Streetsoul")]
         [TestCase("Bad Movie Cast - Bad: The Soundtrack (2024) [FLAC (M4A) Lossless] [WEB]", "Bad Movie Cast", "Bad: The Soundtrack")]
 
+        // Leading release date
+        [TestCase("[2022-12-15] Mori Calliope - Sinderella [FLAC]", "Mori Calliope", "Sinderella")]
+        [TestCase("[2022] Mori Calliope - Sinderella [FLAC]", "Mori Calliope", "Sinderella")]
+        [TestCase("Mori Calliope - Sinderella [2022-12-15]", "Mori Calliope", "Sinderella")]
+        [TestCase("[2022-12-15] Mori Calliope - Sinderella", "Mori Calliope", "Sinderella")]
+        [TestCase("[2022] Mori Calliope - Sinderella", "Mori Calliope", "Sinderella")]
+        [TestCase("Mori Calliope - Sinderella [2022]", "Mori Calliope", "Sinderella")]
+        [TestCase("[2022.12.15] Mori Calliope - Sinderella (2022) [FLAC]", "Mori Calliope", "Sinderella")]
+
         // Regex Works on below, but ParseAlbumMatchCollection cleans the "..." and converts it to spaces
         // [TestCase("Metallica - ...And Justice for All (1988) [FLAC Lossless]", "Metallica", "...And Justice for All")]
         public void should_parse_artist_name_and_album_title(string postTitle, string name, string title, bool discography = false)
