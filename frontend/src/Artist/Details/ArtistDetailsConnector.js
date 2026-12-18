@@ -179,20 +179,19 @@ class ArtistDetailsConnector extends Component {
       isRenamingArtist
     } = this.props;
 
+    // Clear the previous artist's data before fetching the new artist.
+    if (prevProps.id !== id) {
+      this.unpopulate();
+      this.populate();
+      return;
+    }
+
     if (
       (prevProps.isArtistRefreshing && !isArtistRefreshing) ||
       (prevProps.allArtistRefreshing && !allArtistRefreshing) ||
       (prevProps.isRenamingFiles && !isRenamingFiles) ||
       (prevProps.isRenamingArtist && !isRenamingArtist)
     ) {
-      this.populate();
-    }
-
-    // If the id has changed we need to clear the albums
-    // files and fetch from the server.
-
-    if (prevProps.id !== id) {
-      this.unpopulate();
       this.populate();
     }
   }
@@ -205,18 +204,33 @@ class ArtistDetailsConnector extends Component {
   //
   // Control
 
+  _abortRequests = [];
+
   populate = () => {
     const artistId = this.props.id;
 
-    this.props.fetchAlbums({ artistId });
-    this.props.fetchTrackFiles({ artistId });
-    this.props.fetchQueueDetails({ artistId });
+    this.abortRequests();
+
+    this._abortRequests = [
+      this.props.fetchAlbums({ artistId }),
+      this.props.fetchTrackFiles({ artistId }),
+      this.props.fetchQueueDetails({ artistId })
+    ];
   };
 
   unpopulate = () => {
+    this.abortRequests();
+
     this.props.clearAlbums();
     this.props.clearTrackFiles();
     this.props.clearQueueDetails();
+  };
+
+  abortRequests = () => {
+    const abortRequests = this._abortRequests;
+
+    this._abortRequests = [];
+    abortRequests.forEach((abortRequest) => abortRequest());
   };
 
   //
