@@ -258,6 +258,32 @@ namespace NzbDrone.Core.Test.ParserTests
             parseResult.AlbumTitle.Should().Be("Michael Buble");
         }
 
+        [TestCase("Angels & Airwaves", "I-Empire", "ANGELS.AIRWAVES-I-Empire-16BIT-WEBFLAC-2007-STASIAUDIO")]
+        [TestCase("Angels & Airwaves", "I-Empire", "Angels.and.Airwaves-I-Empire.2007.FLAC-AsmoFuscated")]
+        [TestCase("Angels & Airwaves", "LOVE: Part Two", "Angels.and.Airwaves-LOVE.Part.Two.2011.FLAC-AsmoFuscated")]
+        [TestCase("Angels & Airwaves", "LOVE", "Angels.and.Airwaves-LOVE.2010.MP3-AsmoFuscated")]
+        [TestCase("Simon and Garfunkel", "Bookends", "Simon.&.Garfunkel-Bookends-1968-FLAC")]
+        [TestCase("Simon and Garfunkel", "Bookends", "Simon Garfunkel - Bookends [FLAC]")]
+        public void should_parse_by_search_criteria_ignoring_ampersand_and_punctuation(string artist, string album, string releaseTitle)
+        {
+            GivenSearchCriteria(artist, album);
+            var parseResult = Parser.Parser.ParseAlbumTitleWithSearchCriteria(releaseTitle, _artist, _albums);
+            parseResult.Should().NotBeNull();
+            parseResult.ArtistName.CleanArtistName().Should().Be(artist.CleanArtistName());
+            parseResult.AlbumTitle.CleanArtistName().Should().Be(album.CleanArtistName());
+        }
+
+        [TestCase("Angels & Airwaves", "LOVE", "Angels.and.Airwaves-LOVE.Part.Two.2011.FLAC-AsmoFuscated")]
+        [TestCase("Angels & Airwaves", "LOVE", "ANGELS.AIRWAVES-Love.Album.Parts.One.Two-16BIT-WEBFLAC-2011-STASIAUDIO")]
+        [TestCase("Angels & Airwaves", "LOVE: Part Two", "Angels and Airwaves-LOVE Part Two the Instrumentals-2011-PRV")]
+        [TestCase("Angels & Airwaves", "LOVE", "Angels.and.Airwaves-GLOVES.2010.FLAC")]
+        public void should_not_parse_a_longer_album_title_by_loose_search_criteria(string artist, string album, string releaseTitle)
+        {
+            GivenSearchCriteria(artist, album);
+            var parseResult = Parser.Parser.ParseAlbumTitleWithSearchCriteria(releaseTitle, _artist, _albums);
+            parseResult.Should().BeNull();
+        }
+
         [Test]
         public void should_find_result_if_multiple_albums_in_searchcriteria()
         {
