@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Cache;
@@ -42,7 +43,7 @@ namespace NzbDrone.Common.Http
     {
         private const int MaxRedirects = 5;
 
-        private static readonly object MoveLock = new object();
+        private static readonly SemaphoreSlim MoveSemaphore = new SemaphoreSlim(1, 1);
 
         private readonly Logger _logger;
         private readonly IRateLimitService _rateLimitService;
@@ -296,9 +297,15 @@ namespace NzbDrone.Common.Http
                 stopWatch.Stop();
 
                 // Windows denies access when two moves replace the same file at once
-                lock (MoveLock)
+                await MoveSemaphore.WaitAsync();
+
+                try
                 {
                     File.Move(fileNamePart, fileName, true);
+                }
+                finally
+                {
+                    MoveSemaphore.Release();
                 }
 
                 _logger.Debug("Downloading Completed. took {0:0}s", stopWatch.Elapsed.Seconds);
