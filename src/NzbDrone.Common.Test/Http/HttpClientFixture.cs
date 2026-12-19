@@ -387,7 +387,7 @@ namespace NzbDrone.Common.Test.Http
             await Subject.DownloadFileAsync(url, file);
 
             File.Exists(file).Should().BeTrue();
-            File.Exists(file + ".part").Should().BeFalse();
+            Directory.GetFiles(Path.GetDirectoryName(file), "*.part").Should().BeEmpty();
 
             var fileInfo = new FileInfo(file);
 
@@ -420,7 +420,7 @@ namespace NzbDrone.Common.Test.Http
             Assert.ThrowsAsync<HttpException>(async () => await Subject.DownloadFileAsync("https://download.sonarr.tv/wrongpath", file));
 
             File.Exists(file).Should().BeFalse();
-            File.Exists(file + ".part").Should().BeFalse();
+            Directory.GetFiles(Path.GetDirectoryName(file), "*.part").Should().BeEmpty();
 
             ExceptionVerification.ExpectedWarns(1);
         }
