@@ -54,5 +54,8 @@
     "DeleteCustomFormat": "Pievienot Pielāgotu Formātu",
     "DeleteDelayProfile": "Pievienot Aizkaves Profilu",
     "ManageCustomFormats": "Pievienot Pielāgotu Formātu",
-    "CloneCustomFormat": "Pievienot Pielāgotu Formātu"
+    "CloneCustomFormat": "Pievienot Pielāgotu Formātu",
+    "QualityProfiles": "Pievienot Aizkaves Profilu",
+    "ShowQualityProfile": "Pievienot Aizkaves Profilu",
+    "AddQualityProfile": "Pievienot Aizkaves Profilu"
 }

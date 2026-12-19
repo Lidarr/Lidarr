@@ -1384,5 +1384,10 @@
     "TrustedNetworksHelpText": "Liste d’adresses IP ou de réseaux au format CIDR, séparés par des virgules, sur lesquels se trouvent les proxys inverses approuvés. Par exemple : 172.17.0.1, 10.0.0.0/8 ou fc00::/7. Ajouter uniquement les proxys correctement configurés pour envoyer les en-têtes appropriés.",
     "AllowedHostsHelpText": "Liste, séparée par des virgules, des noms d'hôtes et adresses IP sous lesquels {appName} doit être accessible, y compris le nom d'hôte du système ou le nom du conteneur Docker. Laissez vide pour autoriser tous les hôtes. Exemple : lidarr, lidarr.example.com, 192.168.0.100",
     "RemovedArtistMultipleRemovedHealthCheckMessage": "Les artistes {artists} ont été supprimés de MusicBrainz",
-    "RemovedArtistSingleRemovedHealthCheckMessage": "L'artiste {artist} a été supprimé de MusicBrainz"
+    "RemovedArtistSingleRemovedHealthCheckMessage": "L'artiste {artist} a été supprimé de MusicBrainz",
+    "Completed": "Terminé",
+    "Statistics": "Statistiques",
+    "StatisticsLoadError": "Impossible de charger les statistiques",
+    "Unknown": "Inconnu",
+    "Unreleased": "Version non disponible"
 }

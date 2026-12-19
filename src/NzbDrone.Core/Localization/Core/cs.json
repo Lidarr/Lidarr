@@ -1361,5 +1361,7 @@
     "ManageIndexers": "Spravovat indexery",
     "ManageTracks": "Spravovat skladby",
     "NotificationsSettingsUpdateMapPathsFrom": "Mapovat cestu na",
-    "ArtistWasDeletedFromMusicBrainz": "Umělec byl smazán z MusicBrainz"
+    "ArtistWasDeletedFromMusicBrainz": "Umělec byl smazán z MusicBrainz",
+    "Completed": "Dokončit",
+    "Unreleased": "Nedostupné"
 }

@@ -1377,5 +1377,8 @@
     "DownloadClientDelugeSettingsDirectoryCompletedHelpText": "Posizione opzionale in cui spostare i download completati, lascia vuoto per usare la posizione predefinita di Deluge",
     "DownloadClientDelugeSettingsDirectoryHelpText": "Posizione opzionale in cui salvare i download, lascia vuoto per usare la posizione predefinita di Deluge",
     "DownloadClientItemErrorMessage": "{clientName} riporta un errore: {message}",
-    "DownloadClientPriorityHelpText": "Priorità Client di Download da 1 (Più alta) a 50 (Più bassa). Predefinito: 1. Round-Robin è usato per i client con la stessa priorità."
+    "DownloadClientPriorityHelpText": "Priorità Client di Download da 1 (Più alta) a 50 (Più bassa). Predefinito: 1. Round-Robin è usato per i client con la stessa priorità.",
+    "Completed": "Completato",
+    "Unknown": "Sconosciuto",
+    "Unreleased": "Non rilasciato"
 }

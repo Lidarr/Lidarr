@@ -364,5 +364,6 @@
     "ClearBlocklistMessageText": "Jeste li sigurni da želite izbrisati stavku {0} iz reda?",
     "ArtistIndexFooterDownloading": "Ponovno preuzimanje neuspješno",
     "DeleteSelectedCustomFormatsMessageText": "Jeste li sigurni da želite izbrisati ovu uvoznu listu isključenja?",
-    "ManageFormats": "Prilagođeni format"
+    "ManageFormats": "Prilagođeni format",
+    "Unreleased": "verzija"
 }

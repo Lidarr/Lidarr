@@ -1384,5 +1384,20 @@
     "TrustedNetworks": "Redes Confiáveis",
     "TrustedNetworksHelpText": "Lista separada por vírgulas de endereços IP ou redes em notação CIDR em que os proxies reversos confiáveis estão ativados. por exemplo 172.17.0.1, 10.0.0.0/8 ou fc00::/7. Adicione apenas proxies configurados corretamente para enviar os cabeçalhos corretos.",
     "RemovedArtistMultipleRemovedHealthCheckMessage": "Artistas {artists} foram removidos do MusicBrainz",
-    "RemovedArtistSingleRemovedHealthCheckMessage": "Artista {artist} foi removido do MusicBrainz"
+    "RemovedArtistSingleRemovedHealthCheckMessage": "Artista {artist} foi removido do MusicBrainz",
+    "Completed": "Concluído",
+    "Statistics": "Estatísticas",
+    "StatisticsLoadError": "Não foi possível carregar as estatísticas",
+    "Unknown": "Desconhecido",
+    "Unreleased": "Inédito",
+    "AlbumGenres": "Gêneros do Álbum",
+    "AlbumsByDecade": "Álbuns por Década",
+    "ArtistStatus": "Status do Artista",
+    "AverageSizePerTrackFile": "Média por Arquivo de Faixa",
+    "Decade": "Anos {decade}",
+    "LargestArtists": "Maiores Artistas",
+    "MediaFormats": "Formatos de Mídia",
+    "TopAlbumGenres": "Principais {count} Gêneros de Álbuns",
+    "TopMediaFormats": "Principais {count} Formatos de Mídia",
+    "TrackQualities": "Qualidades das Faixas"
 }

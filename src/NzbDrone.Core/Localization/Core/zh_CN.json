@@ -1384,5 +1384,8 @@
     "AllowedHostsHelpText": "{appName} 可访问的主机名和 IP 地址的逗号分隔列表（包括系统主机名或 Docker 容器名）。留空则允许所有主机。例如：lidarr、lidarr.example.com、192.168.0.100",
     "AllowedHostsNotConfiguredHealthCheckMessage": "若未配置“允许的主机”，{appName} 将接受来自任何主机名或 IP 地址的请求。请在“常规设置”中设置“允许的主机”，以限制可用于访问 {appName} 的主机名。",
     "RemovedArtistMultipleRemovedHealthCheckMessage": "艺术家 {artists} 已从 MusicBrainz 中删除",
-    "RemovedArtistSingleRemovedHealthCheckMessage": "艺术家 {artist} 已从 MusicBrainz 中删除"
+    "RemovedArtistSingleRemovedHealthCheckMessage": "艺术家 {artist} 已从 MusicBrainz 中删除",
+    "Completed": "已观看",
+    "Unknown": "未知",
+    "Unreleased": "未发布"
 }
