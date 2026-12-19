@@ -1121,5 +1121,8 @@
     "UnableToLoadMetadataProviderSettings": "無法載入延遲設定檔",
     "AlbumRelease": "發行日期",
     "RetagSelectedArtists": "刪除選取的電影",
-    "AddNewAlbumSearchForNewAlbum": "開始搜尋缺失的電影"
+    "AddNewAlbumSearchForNewAlbum": "開始搜尋缺失的電影",
+    "Completed": "已完成",
+    "Unknown": "未知",
+    "Unreleased": "未發行"
 }

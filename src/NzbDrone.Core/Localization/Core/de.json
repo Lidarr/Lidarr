@@ -1384,5 +1384,10 @@
     "TrustedNetworks": "Vertrauenswürdige Netzwerke",
     "TrustedNetworksHelpText": "Kommagetrenne Liste von IP Adressen oder Netzwerken in CIDR Notation, auf denen vertrauenswürdige Reverse Proxys laufen, z.B. 172.17.0.1, 10.0.0.0/8 oder fc00::/7. Fügen Sie nur Proxys hinzu, die so konfiguriert sind, dass sie die korrekten Header senden.",
     "RemovedArtistSingleRemovedHealthCheckMessage": "Künstler {artist} wurde von MusicBrainz entfernt",
-    "RemovedArtistMultipleRemovedHealthCheckMessage": "Künstler {artists} wurden von MusicBrainz entfernt"
+    "RemovedArtistMultipleRemovedHealthCheckMessage": "Künstler {artists} wurden von MusicBrainz entfernt",
+    "Completed": "Fertiggestellt",
+    "Statistics": "Statistiken",
+    "StatisticsLoadError": "Statistiken können nicht geladen werden",
+    "Unknown": "Unbekannt",
+    "Unreleased": "Unveröffentlicht"
 }

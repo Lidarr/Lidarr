@@ -1377,5 +1377,10 @@
     "LidarrRequiresRestartToApplyPluginChanges": "Lidarr on käynnistettävä uudelleen lisäosamutosten käyttöönottamiseksi",
     "NoTracksFoundForSelectedAlbum": "Valitulle albumille ei löytynyt kappaleita",
     "Plugins": "Lisäosat",
-    "RestartRequired": "Uudelleenkäynnistys vaaditaan"
+    "RestartRequired": "Uudelleenkäynnistys vaaditaan",
+    "Completed": "Katseltu",
+    "Statistics": "Tilastot",
+    "StatisticsLoadError": "Tilastoja ei voida ladata",
+    "Unknown": "Tuntematon",
+    "Unreleased": "Julkaisematon"
 }

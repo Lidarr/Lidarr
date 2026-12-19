@@ -1384,5 +1384,20 @@
     "TrustedNetworks": "Xarxes de confiança",
     "TrustedNetworksHelpText": "Llista separada per comes d'adreces IP o de xarxes en notació CIDR on hi ha els proxies inversos de confiança. Per exemple: 172.17.0.1, 10.0.0.0/8 o fc00::/7. Afegeix-hi només proxies configurats correctament per enviar les capçaleres adequades.",
     "RemovedArtistMultipleRemovedHealthCheckMessage": "Els artistes {artists} s'han eliminat de MusicBrainz",
-    "RemovedArtistSingleRemovedHealthCheckMessage": "L'artista {artist} s'ha eliminat de MusicBrainz"
+    "RemovedArtistSingleRemovedHealthCheckMessage": "L'artista {artist} s'ha eliminat de MusicBrainz",
+    "Completed": "Completat",
+    "Statistics": "Estadístiques",
+    "StatisticsLoadError": "No s'han pogut carregar les estadístiques",
+    "Unknown": "Desconegut",
+    "Unreleased": "No disponible",
+    "AlbumGenres": "Gèneres dels àlbums",
+    "AlbumsByDecade": "Àlbums per dècada",
+    "ArtistStatus": "Estat de l'artista",
+    "AverageSizePerTrackFile": "Mitjana per fitxer de pista",
+    "Decade": "Anys {decade}",
+    "LargestArtists": "Artistes més grans",
+    "MediaFormats": "Formats de suport",
+    "TopAlbumGenres": "Els {count} gèneres d'àlbums principals",
+    "TopMediaFormats": "Els {count} formats de suport principals",
+    "TrackQualities": "Qualitats de les pistes"
 }
