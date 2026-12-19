@@ -1384,5 +1384,10 @@
     "RemovedArtistMultipleRemovedHealthCheckMessage": "Interpreti {artists} boli odstránení z MusicBrainz",
     "RemovedArtistSingleRemovedHealthCheckMessage": "Interpret {artist} bol odstránený z MusicBrainz",
     "TrustedNetworks": "Dôveryhodné siete",
-    "TrustedNetworksHelpText": "Zoznam IP adries alebo sietí v notácii CIDR oddelených čiarkami, na ktorých sú dôveryhodné reverzné proxy, napr. 172.17.0.1, 10.0.0.0/8 alebo fc00::/7. Pridajte iba proxy, ktoré sú správne nakonfigurované na posielanie správnych hlavičiek."
+    "TrustedNetworksHelpText": "Zoznam IP adries alebo sietí v notácii CIDR oddelených čiarkami, na ktorých sú dôveryhodné reverzné proxy, napr. 172.17.0.1, 10.0.0.0/8 alebo fc00::/7. Pridajte iba proxy, ktoré sú správne nakonfigurované na posielanie správnych hlavičiek.",
+    "Completed": "Dokončené",
+    "Statistics": "Štatistiky",
+    "StatisticsLoadError": "Nie je možné načítať štatistiky",
+    "Unknown": "Neznáme",
+    "Unreleased": "Nevydané"
 }

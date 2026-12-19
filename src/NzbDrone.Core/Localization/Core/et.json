@@ -1200,5 +1200,10 @@
     "IsExpandedHideTracks": "Peida lood",
     "IsExpandedShowAlbums": "Kuva albumid",
     "IsExpandedShowFileInfo": "Kuva failiteave",
-    "IsExpandedShowTracks": "Kuva lood"
+    "IsExpandedShowTracks": "Kuva lood",
+    "Completed": "Lõpetatud",
+    "Statistics": "Statistika",
+    "StatisticsLoadError": "Statistika laadimine nurjus",
+    "Unknown": "Teadmata",
+    "Unreleased": "Ilmumata"
 }

@@ -1384,5 +1384,10 @@
     "TrustedNetworks": "Megbízható hálózatok",
     "TrustedNetworksHelpText": "A megbízható fordított proxy-k által használt IP-címek vagy hálózatok CIDR-jelölésben megadott, vesszővel elválasztott listája. Például: 172.17.0.1, 10.0.0.0/8 vagy fc00::/7. Csak olyan proxy-kat vegyen fel a listára, amelyek megfelelően vannak beállítva a helyes fejlécek küldésére.",
     "RemovedArtistSingleRemovedHealthCheckMessage": "{artist} előadó törlésre került a MusicBrainz-ből",
-    "RemovedArtistMultipleRemovedHealthCheckMessage": "{artists} előadó törlésre került a MusicBrainz-ből"
+    "RemovedArtistMultipleRemovedHealthCheckMessage": "{artists} előadó törlésre került a MusicBrainz-ből",
+    "Completed": "Befejezve",
+    "Statistics": "Statisztika",
+    "StatisticsLoadError": "Statisztika nem tölthető be",
+    "Unknown": "Ismeretlen",
+    "Unreleased": "Kiadatlan"
 }

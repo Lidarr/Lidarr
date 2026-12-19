@@ -1384,5 +1384,10 @@
     "TrustedNetworks": "Доверенные сети",
     "TrustedNetworksHelpText": "Разделенный запятыми список IP-адресов или сетей в нотации CIDR, в которых находятся доверенные обратные прокси-серверы. Например: 172.17.0.1, 10.0.0.0/8 или fc00::/7. Добавляйте только те прокси-серверы, которые правильно настроены для отправки корректных заголовков.",
     "RemovedArtistMultipleRemovedHealthCheckMessage": "Исполнители {artists} были удалены из MusicBrainz",
-    "RemovedArtistSingleRemovedHealthCheckMessage": "Исполнитель {artist} был удалён из MusicBrainz"
+    "RemovedArtistSingleRemovedHealthCheckMessage": "Исполнитель {artist} был удалён из MusicBrainz",
+    "Completed": "Завершенный",
+    "Statistics": "Статистика",
+    "StatisticsLoadError": "Не удалось загрузить статистику",
+    "Unknown": "Неизвестный",
+    "Unreleased": "Неизданный"
 }

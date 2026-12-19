@@ -1384,5 +1384,19 @@
     "WriteMetadataTags": "Metadatatags schrijven",
     "WriteMetadataToAudioFiles": "Metadata naar audio-bestanden schrijven",
     "DownloadedImporting": "'Gedownload - Importeren'",
-    "DownloadedWaitingToImport": "'Gedownload - Wachten op import'"
+    "DownloadedWaitingToImport": "'Gedownload - Wachten op import'",
+    "Completed": "Voltooid",
+    "Statistics": "Statistieken",
+    "StatisticsLoadError": "Kan statistieken niet laden",
+    "Unknown": "Onbekend",
+    "Unreleased": "Niet Uitgebracht",
+    "AlbumGenres": "Albumgenres",
+    "AlbumsByDecade": "Albums per decennium",
+    "ArtistStatus": "Artieststatus",
+    "AverageSizePerTrackFile": "Gemiddeld per trackbestand",
+    "LargestArtists": "Grootste artiesten",
+    "TopAlbumGenres": "Top {count} albumgenres",
+    "TopMediaFormats": "Top {count} mediabestandsindelingen",
+    "TrackQualities": "Trackkwaliteiten",
+    "MediaFormats": "Media formaten"
 }

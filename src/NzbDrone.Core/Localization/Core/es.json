@@ -1384,5 +1384,10 @@
     "TrustedNetworks": "Redes de confianza",
     "TrustedNetworksHelpText": "Lista separada por comas de direcciones IP o redes en notación CIDR en las que están los proxies inversos de confianza. P. ej. 172.17.0.1, 10.0.0.0/8 o fc00::/7. Añadir solo proxies que están configurados adecuadamente para enviar las cabeceras correctas.",
     "RemovedArtistMultipleRemovedHealthCheckMessage": "Los artistas {artists} fueron eliminados de MusicBrainz",
-    "RemovedArtistSingleRemovedHealthCheckMessage": "El artista {artist} fue eliminado de MusicBrainz"
+    "RemovedArtistSingleRemovedHealthCheckMessage": "El artista {artist} fue eliminado de MusicBrainz",
+    "Completed": "Completados",
+    "Statistics": "Estadísticas",
+    "StatisticsLoadError": "No se pudieron cargar las estadísticas",
+    "Unknown": "Desconocido",
+    "Unreleased": "Sin estrenar"
 }
