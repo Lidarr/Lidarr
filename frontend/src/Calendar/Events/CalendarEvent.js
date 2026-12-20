@@ -53,7 +53,8 @@ class CalendarEvent extends Component {
       grabbed,
       queueItem,
       // timeFormat,
-      colorImpairedMode
+      colorImpairedMode,
+      fullColorEvents
     } = this.props;
 
     if (!artist) {
@@ -72,7 +73,8 @@ class CalendarEvent extends Component {
           className={classNames(
             styles.event,
             styles[statusStyle],
-            colorImpairedMode && 'colorImpaired'
+            colorImpairedMode && 'colorImpaired',
+            fullColorEvents && 'fullColor'
           )}
           component="div"
           onPress={this.onPress}
@@ -128,6 +130,7 @@ CalendarEvent.propTypes = {
   queueItem: PropTypes.object,
   // timeFormat: PropTypes.string.isRequired,
   colorImpairedMode: PropTypes.bool.isRequired,
+  fullColorEvents: PropTypes.bool.isRequired,
   onEventModalOpenToggle: PropTypes.func.isRequired
 };
 

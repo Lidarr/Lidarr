@@ -184,7 +184,7 @@ class CalendarPage extends Component {
           }
 
           {
-            hasArtist && !!artistError &&
+            hasArtist && !artistError &&
               <LegendConnector />
           }
         </PageContentBody>

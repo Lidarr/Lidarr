@@ -7,10 +7,13 @@ import styles from './Legend.css';
 
 function Legend(props) {
   const {
+    view,
     showCutoffUnmetIcon,
+    fullColorEvents,
     colorImpairedMode
   } = props;
 
+  const isAgendaView = view === 'agenda';
   const iconsToShow = [];
 
   if (showCutoffUnmetIcon) {
@@ -31,12 +34,16 @@ function Legend(props) {
           status="downloading"
           tooltip="Album is currently downloading"
           colorImpairedMode={colorImpairedMode}
+          isAgendaView={isAgendaView}
+          fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="downloaded"
           tooltip="Album was downloaded and sorted"
           colorImpairedMode={colorImpairedMode}
+          isAgendaView={isAgendaView}
+          fullColorEvents={fullColorEvents}
         />
       </div>
 
@@ -45,12 +52,16 @@ function Legend(props) {
           status="unreleased"
           tooltip="Album hasn't released yet"
           colorImpairedMode={colorImpairedMode}
+          isAgendaView={isAgendaView}
+          fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="partial"
           tooltip="Album was partially downloaded"
           colorImpairedMode={colorImpairedMode}
+          isAgendaView={isAgendaView}
+          fullColorEvents={fullColorEvents}
         />
       </div>
 
@@ -59,12 +70,16 @@ function Legend(props) {
           status="unmonitored"
           tooltip="Album is unmonitored"
           colorImpairedMode={colorImpairedMode}
+          isAgendaView={isAgendaView}
+          fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="missing"
           tooltip="Track file has not been found"
           colorImpairedMode={colorImpairedMode}
+          isAgendaView={isAgendaView}
+          fullColorEvents={fullColorEvents}
         />
       </div>
 
@@ -84,7 +99,9 @@ function Legend(props) {
 }
 
 Legend.propTypes = {
+  view: PropTypes.string.isRequired,
   showCutoffUnmetIcon: PropTypes.bool.isRequired,
+  fullColorEvents: PropTypes.bool.isRequired,
   colorImpairedMode: PropTypes.bool.isRequired
 };
 
