@@ -12,6 +12,7 @@ function createMapStateToProps() {
       return {
         trackFilePath: trackFile ? trackFile.path : null,
         trackFileSize: trackFile ? trackFile.size : null,
+        releaseGroup: trackFile ? trackFile.releaseGroup : null,
         customFormats: trackFile ? trackFile.customFormats : [],
         customFormatScore: trackFile ? trackFile.customFormatScore : 0,
         indexerFlags: trackFile ? trackFile.indexerFlags : 0
