@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Music
 
             newArtist.Path = path;
             newArtist.CleanName = newArtist.Metadata.Value.Name.CleanArtistName();
-            newArtist.SortName = Parser.Parser.NormalizeTitle(newArtist.Metadata.Value.Name).ToLower();
+            newArtist.SortName = Parser.Parser.NormalizeTitle(newArtist.Metadata.Value.Name);
             newArtist.Added = DateTime.UtcNow;
 
             if (newArtist.AddOptions != null && newArtist.AddOptions.Monitor == MonitorTypes.None)
