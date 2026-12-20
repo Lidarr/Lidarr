@@ -401,6 +401,9 @@ namespace NzbDrone.Core.MediaFiles.TrackImport.Manual
                         Release = release
                     };
 
+                    localTrack.SceneSource = !localTrack.ExistingFile;
+                    localTrack.SceneName = localTrack.SceneSource ? SceneNameCalculator.GetSceneName(localTrack) : null;
+
                     var importDecision = new ImportDecision<LocalTrack>(localTrack);
                     if (_rootFolderService.GetBestRootFolder(artist.Path) == null)
                     {
