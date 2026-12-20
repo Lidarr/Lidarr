@@ -78,5 +78,46 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
             Mocker.GetMock<IXbmcJsonApiProxy>()
                   .Verify(v => v.UpdateLibrary(_settings, null), Times.Once());
         }
+
+        [Test]
+        public void should_not_clean_library_when_audio_is_playing_and_always_update_is_disabled()
+        {
+            _settings.AlwaysUpdate = false;
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Setup(s => s.GetActivePlayers(_settings))
+                  .Returns(new List<ActivePlayer> { new ActivePlayer(1, "audio") });
+
+            Subject.Clean(_settings);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.CleanLibrary(_settings), Times.Never());
+        }
+
+        [Test]
+        public void should_clean_library_when_audio_is_playing_and_always_update_is_enabled()
+        {
+            _settings.AlwaysUpdate = true;
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Setup(s => s.GetActivePlayers(_settings))
+                  .Returns(new List<ActivePlayer> { new ActivePlayer(1, "audio") });
+
+            Subject.Clean(_settings);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.CleanLibrary(_settings), Times.Once());
+        }
+
+        [Test]
+        public void should_clean_library_when_nothing_is_playing()
+        {
+            _settings.AlwaysUpdate = false;
+
+            Subject.Clean(_settings);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.CleanLibrary(_settings), Times.Once());
+        }
     }
 }
