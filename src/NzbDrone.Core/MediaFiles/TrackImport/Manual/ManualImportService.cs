@@ -174,7 +174,7 @@ namespace NzbDrone.Core.MediaFiles.TrackImport.Manual
                 }
             }
 
-            var artistFiles = _diskScanService.GetAudioFiles(folder).ToList();
+            var artistFiles = _diskScanService.FilterFiles(folder, _diskScanService.GetAudioFiles(folder));
 
             if (artist == null && artistFiles.Count > 100)
             {
