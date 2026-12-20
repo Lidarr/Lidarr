@@ -4,6 +4,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -88,6 +89,35 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                         new QualityModel(Quality.MP3_256, new Revision(version: 2)),
                         new List<CustomFormat>())
                     .Should().BeFalse();
+        }
+
+        [TestCase(ProperDownloadTypes.PreferAndUpgrade, 1, false)]
+        [TestCase(ProperDownloadTypes.DoNotUpgrade, 1, false)]
+        [TestCase(ProperDownloadTypes.PreferAndUpgrade, 2, true)]
+        [TestCase(ProperDownloadTypes.DoNotUpgrade, 2, true)]
+        public void should_not_be_upgradable_if_revision_downgrade_and_custom_format_upgrade(ProperDownloadTypes type, int newVersion, bool expected)
+        {
+            GivenAutoDownloadPropers(type);
+
+            var betterFormat = new CustomFormat("Better Format");
+
+            var profile = new QualityProfile
+            {
+                UpgradeAllowed = true,
+                Items = Qualities.QualityFixture.GetDefaultQualities(),
+                FormatItems = new List<ProfileFormatItem>
+                {
+                    new ProfileFormatItem { Format = betterFormat, Score = 10 }
+                }
+            };
+
+            Subject.IsUpgradable(
+                        profile,
+                        new List<QualityModel> { new QualityModel(Quality.FLAC, new Revision(version: 2)) },
+                        new List<CustomFormat>(),
+                        new QualityModel(Quality.FLAC, new Revision(version: newVersion)),
+                        new List<CustomFormat> { betterFormat })
+                    .Should().Be(expected);
         }
     }
 }
