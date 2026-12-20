@@ -34,6 +34,7 @@ class TrackRow extends Component {
       duration,
       trackFilePath,
       trackFileSize,
+      releaseGroup,
       customFormats,
       customFormatScore,
       indexerFlags,
@@ -181,6 +182,17 @@ class TrackRow extends Component {
               );
             }
 
+            if (name === 'releaseGroup') {
+              return (
+                <TableRowCell
+                  key={name}
+                  className={styles.releaseGroup}
+                >
+                  {releaseGroup}
+                </TableRowCell>
+              );
+            }
+
             if (name === 'status') {
               return (
                 <TableRowCell
@@ -229,6 +241,7 @@ TrackRow.propTypes = {
   isSaving: PropTypes.bool,
   trackFilePath: PropTypes.string,
   trackFileSize: PropTypes.number,
+  releaseGroup: PropTypes.string,
   customFormats: PropTypes.arrayOf(PropTypes.object),
   customFormatScore: PropTypes.number.isRequired,
   indexerFlags: PropTypes.number.isRequired,
