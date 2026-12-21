@@ -5,6 +5,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.TrackImport.Aggregation;
@@ -53,6 +54,7 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
         private readonly IIdentificationService _identificationService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IQualityProfileService _qualityProfileService;
+        private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification<LocalTrack>> trackSpecifications,
@@ -63,6 +65,7 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
                                    IIdentificationService identificationService,
                                    IRootFolderService rootFolderService,
                                    IQualityProfileService qualityProfileService,
+                                   ICustomFormatCalculationService formatCalculator,
                                    Logger logger)
         {
             _trackSpecifications = trackSpecifications;
@@ -73,6 +76,7 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
             _identificationService = identificationService;
             _rootFolderService = rootFolderService;
             _qualityProfileService = qualityProfileService;
+            _formatCalculator = formatCalculator;
             _logger = logger;
         }
 
@@ -253,6 +257,9 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
             }
             else
             {
+                localTrack.CustomFormats = _formatCalculator.ParseCustomFormat(localTrack);
+                localTrack.CustomFormatScore = localTrack.Artist?.QualityProfile?.Value.CalculateCustomFormatScore(localTrack.CustomFormats) ?? 0;
+
                 var reasons = _trackSpecifications.Select(c => EvaluateSpec(c, localTrack, downloadClientItem))
                     .Where(c => c != null);
 
