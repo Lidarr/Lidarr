@@ -16,3 +16,9 @@
 
   width: 100px;
 }
+
+.releaseGroups {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  width: 200px;
+}

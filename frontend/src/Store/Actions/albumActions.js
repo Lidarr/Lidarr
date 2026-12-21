@@ -101,6 +101,11 @@ export const defaultState = {
       isVisible: false
     },
     {
+      name: 'releaseGroups',
+      label: () => translate('ReleaseGroups'),
+      isVisible: false
+    },
+    {
       name: 'rating',
       label: () => translate('Rating'),
       isSortable: true,
