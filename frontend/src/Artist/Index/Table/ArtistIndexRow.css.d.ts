@@ -20,6 +20,7 @@ interface CssExports {
   'path': string;
   'qualityProfileId': string;
   'ratings': string;
+  'releaseGroups': string;
   'sizeOnDisk': string;
   'sortName': string;
   'status': string;

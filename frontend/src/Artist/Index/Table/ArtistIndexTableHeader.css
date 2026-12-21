@@ -72,6 +72,12 @@
   flex: 0 0 120px;
 }
 
+.releaseGroups {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 200px;
+}
+
 .ratings {
   composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
 
