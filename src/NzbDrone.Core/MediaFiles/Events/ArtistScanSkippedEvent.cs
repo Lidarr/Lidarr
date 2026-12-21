@@ -18,6 +18,8 @@ namespace NzbDrone.Core.MediaFiles.Events
     public enum ArtistScanSkippedReason
     {
         RootFolderDoesNotExist,
-        RootFolderIsEmpty
+        RootFolderIsEmpty,
+        NeverRescanAfterRefresh,
+        RescanAfterManualRefreshOnly
     }
 }
