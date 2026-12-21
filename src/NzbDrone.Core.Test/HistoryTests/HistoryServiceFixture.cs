@@ -15,6 +15,7 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Qualities;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.HistoryTests
 {
@@ -72,6 +73,42 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<EntityHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localTrack.Path))));
+        }
+
+        [Test]
+        public void should_store_custom_format_score_for_imported_track()
+        {
+            var artist = Builder<Artist>.CreateNew().Build();
+            var tracks = Builder<Track>.CreateListOfSize(1).Build().ToList();
+            var trackFile = Builder<TrackFile>.CreateNew()
+                .With(f => f.SceneName = null)
+                .With(f => f.Artist = artist)
+                .Build();
+
+            var localTrack = new LocalTrack
+            {
+                Artist = artist,
+                Album = new Album(),
+                Tracks = tracks,
+                Path = @"C:\Test\Unsorted\Artist.01.Hymn.mp3".AsOsAgnostic(),
+                CustomFormatScore = 15
+            };
+
+            var downloadClientItem = new DownloadClientItem
+            {
+                DownloadClientInfo = new DownloadClientItemClientInfo
+                {
+                    Protocol = nameof(UsenetDownloadProtocol),
+                    Id = 1,
+                    Name = "sab"
+                },
+                DownloadId = "abcd"
+            };
+
+            Subject.Handle(new TrackImportedEvent(localTrack, trackFile, new List<TrackFile>(), true, downloadClientItem));
+
+            Mocker.GetMock<IHistoryRepository>()
+                .Verify(v => v.Insert(It.Is<EntityHistory>(h => h.Data["CustomFormatScore"] == "15")));
         }
     }
 }
