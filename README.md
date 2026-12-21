@@ -9,9 +9,6 @@
 
 Lidarr is a music collection manager for Usenet and BitTorrent users. It can monitor multiple RSS feeds for new tracks from your favorite artists and will grab, sort and rename them. It can also be configured to automatically upgrade the quality of files already downloaded when a better quality format becomes available.
 
-> [!WARNING]
-> NOTICE - The Lidarr Metadata Server is recovering and rebuilding the cache which is impacting adding artists, library imports, etc. Please follow [GHI 5498](https://github.com/Lidarr/Lidarr/issues/5498) or see Discord for details.
-
 ## Major Features Include:
 
 * Support for major platforms: Windows, Linux, macOS, Raspberry Pi, etc.
@@ -25,6 +22,7 @@ Lidarr is a music collection manager for Usenet and BitTorrent users. It can mon
 * Full integration with Kodi, Plex (notification, library update, metadata)
 * Full support for specials and multi-album releases
 * And a beautiful UI
+* Plug-in system supporting additional DL clients and Lidarr settings
 
 ## Support
 
