@@ -87,6 +87,7 @@ class AlbumRow extends Component {
       isSaving,
       artistMonitored,
       foreignAlbumId,
+      releaseGroups,
       columns
     } = this.props;
 
@@ -212,6 +213,23 @@ class AlbumRow extends Component {
               );
             }
 
+            if (name === 'releaseGroups') {
+              const joinedReleaseGroups = releaseGroups.join(', ');
+              const truncatedReleaseGroups =
+                releaseGroups.length > 3 ?
+                  `${releaseGroups.slice(0, 3).join(', ')}...` :
+                  joinedReleaseGroups;
+
+              return (
+                <TableRowCell
+                  key={name}
+                  className={styles.releaseGroups}
+                >
+                  <span title={joinedReleaseGroups}>{truncatedReleaseGroups}</span>
+                </TableRowCell>
+              );
+            }
+
             if (name === 'status') {
               return (
                 <TableRowCell
@@ -265,6 +283,7 @@ AlbumRow.propTypes = {
   unverifiedSceneNumbering: PropTypes.bool,
   artistMonitored: PropTypes.bool.isRequired,
   statistics: PropTypes.object.isRequired,
+  releaseGroups: PropTypes.arrayOf(PropTypes.string).isRequired,
   mediaInfo: PropTypes.object,
   columns: PropTypes.arrayOf(PropTypes.object).isRequired,
   onMonitorAlbumPress: PropTypes.func.isRequired
@@ -275,7 +294,8 @@ AlbumRow.defaultProps = {
     trackCount: 0,
     trackFileCount: 0,
     totalTrackCount: 0
-  }
+  },
+  releaseGroups: []
 };
 
 export default AlbumRow;

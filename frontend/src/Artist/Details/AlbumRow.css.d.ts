@@ -2,6 +2,7 @@
 // Please do not change this file!
 interface CssExports {
   'monitored': string;
+  'releaseGroups': string;
   'size': string;
   'status': string;
   'title': string;
