@@ -4,10 +4,15 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.History;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Music;
 using NzbDrone.Core.Music.Commands;
@@ -125,6 +130,66 @@ namespace NzbDrone.Core.Test.MusicTests
             Mocker.GetMock<IArtistService>(MockBehavior.Strict)
                 .Setup(x => x.UpdateArtist(It.IsAny<Artist>(), false))
                 .Returns((Artist a, bool publishEvent) => a);
+        }
+
+        private void GivenRefreshWithUpdatedMetadata(RescanAfterRefreshType rescanAfterRefresh)
+        {
+            var newArtistInfo = _artist.JsonClone();
+            newArtistInfo.Metadata = _artist.Metadata.Value.JsonClone();
+            newArtistInfo.Metadata.Value.Images = new List<MediaCover.MediaCover>
+            {
+                new MediaCover.MediaCover(MediaCover.MediaCoverTypes.Logo, "dummy")
+            };
+            newArtistInfo.Albums = _remoteAlbums;
+
+            GivenNewArtistInfo(newArtistInfo);
+            GivenAlbumsForRefresh(new List<Album>());
+            AllowArtistUpdate();
+
+            Mocker.GetMock<IConfigService>()
+                .SetupGet(s => s.RescanAfterRefresh)
+                .Returns(rescanAfterRefresh);
+        }
+
+        [Test]
+        public void should_publish_scan_skipped_event_if_never_rescan_after_refresh()
+        {
+            GivenRefreshWithUpdatedMetadata(RescanAfterRefreshType.Never);
+
+            Subject.Execute(new RefreshArtistCommand(new List<int> { _artist.Id }) { Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<IEventAggregator>()
+                .Verify(v => v.PublishEvent(It.Is<ArtistScanSkippedEvent>(e => e.Artist == _artist && e.Reason == ArtistScanSkippedReason.NeverRescanAfterRefresh)), Times.Once());
+
+            Mocker.GetMock<IManageCommandQueue>()
+                .Verify(v => v.Push(It.IsAny<RescanFoldersCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        [Test]
+        public void should_publish_scan_skipped_event_if_rescan_after_manual_refresh_only_and_refresh_is_automatic()
+        {
+            GivenRefreshWithUpdatedMetadata(RescanAfterRefreshType.AfterManual);
+
+            Subject.Execute(new RefreshArtistCommand(new List<int> { _artist.Id }) { Trigger = CommandTrigger.Scheduled });
+
+            Mocker.GetMock<IEventAggregator>()
+                .Verify(v => v.PublishEvent(It.Is<ArtistScanSkippedEvent>(e => e.Artist == _artist && e.Reason == ArtistScanSkippedReason.RescanAfterManualRefreshOnly)), Times.Once());
+
+            Mocker.GetMock<IManageCommandQueue>()
+                .Verify(v => v.Push(It.IsAny<RescanFoldersCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        [Test]
+        public void should_rescan_and_not_publish_scan_skipped_event_if_always_rescan_after_refresh()
+        {
+            GivenRefreshWithUpdatedMetadata(RescanAfterRefreshType.Always);
+
+            Subject.Execute(new RefreshArtistCommand(new List<int> { _artist.Id }) { Trigger = CommandTrigger.Scheduled });
+
+            VerifyEventNotPublished<ArtistScanSkippedEvent>();
+
+            Mocker.GetMock<IManageCommandQueue>()
+                .Verify(v => v.Push(It.IsAny<RescanFoldersCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         [Test]
