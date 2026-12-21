@@ -65,7 +65,8 @@ namespace NzbDrone.Core.ArtistStats
                 TrackFileCount = albumStatistics.Sum(s => s.TrackFileCount),
                 TrackCount = albumStatistics.Sum(s => s.TrackCount),
                 TotalTrackCount = albumStatistics.Sum(s => s.TotalTrackCount),
-                SizeOnDisk = albumStatistics.Sum(s => s.SizeOnDisk)
+                SizeOnDisk = albumStatistics.Sum(s => s.SizeOnDisk),
+                ReleaseGroups = albumStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList()
             };
 
             return artistStatistics;

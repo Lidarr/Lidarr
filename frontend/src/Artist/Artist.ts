@@ -14,6 +14,7 @@ export interface Statistics {
   percentOfTracks: number;
   sizeOnDisk: number;
   totalTrackCount: number;
+  releaseGroups: string[];
 }
 
 export interface Ratings {

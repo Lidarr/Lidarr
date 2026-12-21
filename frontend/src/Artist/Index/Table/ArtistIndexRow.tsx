@@ -77,6 +77,7 @@ function ArtistIndexRow(props: ArtistIndexRowProps) {
     trackFileCount = 0,
     totalTrackCount = 0,
     sizeOnDisk = 0,
+    releaseGroups = [],
   } = statistics;
 
   const dispatch = useDispatch();
@@ -341,6 +342,20 @@ function ArtistIndexRow(props: ArtistIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {formatBytes(sizeOnDisk)}
+            </VirtualTableRowCell>
+          );
+        }
+
+        if (name === 'releaseGroups') {
+          const joinedReleaseGroups = releaseGroups.join(', ');
+          const truncatedReleaseGroups =
+            releaseGroups.length > 3
+              ? `${releaseGroups.slice(0, 3).join(', ')}...`
+              : joinedReleaseGroups;
+
+          return (
+            <VirtualTableRowCell key={name} className={styles[name]}>
+              <span title={joinedReleaseGroups}>{truncatedReleaseGroups}</span>
             </VirtualTableRowCell>
           );
         }
