@@ -38,7 +38,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var minReleaseDuration = subject.Albums.Select(a => a.AlbumReleases.Value.Where(r => r.Monitored || a.AnyReleaseOk).Select(r => r.Duration).MinOrDefault()).Sum() / 1000;
             var maxReleaseDuration = subject.Albums.Select(a => a.AlbumReleases.Value.Where(r => r.Monitored || a.AnyReleaseOk).Select(r => r.Duration).MaxOrDefault()).Sum() / 1000;
 
-            if (qualityDefinition.MinSize.HasValue)
+            if (qualityDefinition.MinSize.HasValue && qualityDefinition.MinSize.Value > 0)
             {
                 if (maxReleaseDuration == 0)
                 {

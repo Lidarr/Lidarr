@@ -209,5 +209,50 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
+
+        private void GivenAlbumWithUnknownDuration()
+        {
+            GivenLastAlbum();
+            _parseResultSingle.Albums.Select(c =>
+            {
+                c.AlbumReleases.Value[0].Duration = 0;
+                return c;
+            }).ToList();
+            _parseResultSingle.Artist = _artist;
+            _parseResultSingle.Release.Size = 100.Megabytes();
+        }
+
+        [TestCase(0, null)]
+        [TestCase(null, null)]
+        [TestCase(0, 0)]
+        [TestCase(null, 0)]
+        public void should_return_true_if_album_duration_is_zero_and_quality_has_no_size_limits(double? minSize, double? maxSize)
+        {
+            GivenAlbumWithUnknownDuration();
+            _qualityType.MinSize = minSize;
+            _qualityType.MaxSize = maxSize;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_if_album_duration_is_zero_and_min_size_is_set()
+        {
+            GivenAlbumWithUnknownDuration();
+            _qualityType.MinSize = 150;
+            _qualityType.MaxSize = null;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_if_album_duration_is_zero_and_max_size_is_set()
+        {
+            GivenAlbumWithUnknownDuration();
+            _qualityType.MinSize = 0;
+            _qualityType.MaxSize = 210;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
+        }
     }
 }
