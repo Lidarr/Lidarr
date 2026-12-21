@@ -10,7 +10,9 @@ interface CssExports {
   'event': string;
   'info': string;
   'missing': string;
+  'overlay': string;
   'statusIcon': string;
+  'underlay': string;
   'unmonitored': string;
   'unreleased': string;
 }

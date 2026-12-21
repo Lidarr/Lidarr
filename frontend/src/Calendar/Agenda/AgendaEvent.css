@@ -1,13 +1,24 @@
 .event {
-  display: flex;
-  overflow-x: hidden;
+  position: relative;
   padding: 5px;
   border-bottom: 1px solid var(--borderColor);
-  font-size: $defaultFontSize;
+}
+
+.underlay {
+  @add-mixin cover;
 
   &:hover {
     background-color: var(--tableRowHoverBackgroundColor);
   }
+}
+
+.overlay {
+  @add-mixin linkOverlay;
+
+  position: relative;
+  display: flex;
+  overflow-x: hidden;
+  font-size: $defaultFontSize;
 }
 
 .eventWrapper {
@@ -52,6 +63,12 @@
 
 .absoluteEpisodeNumber {
   margin-left: 3px;
+}
+
+.statusIcon {
+  margin-left: 3px;
+  cursor: default;
+  pointer-events: all;
 }
 
 /*
