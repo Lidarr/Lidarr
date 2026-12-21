@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Organizer
 
             if (!namingConfig.RenameTracks)
             {
-                return GetOriginalTitle(trackFile) + extension;
+                return GetOriginalTitle(trackFile, true) + extension;
             }
 
             if (namingConfig.StandardTrackFormat.IsNullOrWhiteSpace() || namingConfig.MultiDiscTrackFormat.IsNullOrWhiteSpace())
@@ -119,6 +119,7 @@ namespace NzbDrone.Core.Organizer
             {
                 var splitPattern = splitPatterns[i];
                 var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
+                var patternHasTrackIdentifier = TrackRegex.IsMatch(splitPattern);
                 splitPattern = FormatTrackNumberTokens(splitPattern, "", tracks);
                 splitPattern = FormatMediumNumberTokens(splitPattern, "", tracks);
 
@@ -127,7 +128,7 @@ namespace NzbDrone.Core.Organizer
                 AddMediumTokens(tokenHandlers, tracks.First().AlbumRelease.Value.Media.SingleOrDefault(m => m.Number == tracks.First().MediumNumber));
                 AddTrackTokens(tokenHandlers, tracks, artist);
                 AddTrackTitlePlaceholderTokens(tokenHandlers);
-                AddTrackFileTokens(tokenHandlers, trackFile);
+                AddTrackFileTokens(tokenHandlers, trackFile, !patternHasTrackIdentifier || trackFile.Id == 0);
                 AddQualityTokens(tokenHandlers, artist, trackFile);
                 AddMediaInfoTokens(tokenHandlers, trackFile);
                 AddCustomFormats(tokenHandlers, artist, trackFile, customFormats);
@@ -376,10 +377,10 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Track CleanTitle}"] = m => GetTrackTitle(GetTrackTitles(tracks).Select(CleanTitle).ToList(), "and", maxLength, m.CustomFormat);
         }
 
-        private void AddTrackFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, TrackFile trackFile)
+        private void AddTrackFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, TrackFile trackFile, bool useCurrentFilenameAsFallback)
         {
-            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(trackFile);
-            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(trackFile);
+            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(trackFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(trackFile, useCurrentFilenameAsFallback);
             tokenHandlers["{Release Group}"] = m => trackFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Lidarr") : Truncate(trackFile.ReleaseGroup, m.CustomFormat);
         }
 
@@ -666,18 +667,23 @@ namespace NzbDrone.Core.Organizer
 
         // return string.Empty;
         // }
-        private string GetOriginalTitle(TrackFile trackFile)
+        private string GetOriginalTitle(TrackFile trackFile, bool useCurrentFilenameAsFallback)
         {
             if (trackFile.SceneName.IsNullOrWhiteSpace())
             {
-                return GetOriginalFileName(trackFile);
+                return CleanFileName(GetOriginalFileName(trackFile, useCurrentFilenameAsFallback));
             }
 
-            return trackFile.SceneName;
+            return CleanFileName(trackFile.SceneName);
         }
 
-        private string GetOriginalFileName(TrackFile trackFile)
+        private string GetOriginalFileName(TrackFile trackFile, bool useCurrentFilenameAsFallback)
         {
+            if (!useCurrentFilenameAsFallback)
+            {
+                return string.Empty;
+            }
+
             return Path.GetFileNameWithoutExtension(trackFile.Path);
         }
 
