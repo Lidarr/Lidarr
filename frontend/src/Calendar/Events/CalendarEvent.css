@@ -1,7 +1,7 @@
 $fullColorGradient: rgba(244, 245, 246, 0.2);
 
 .event {
-  overflow-x: hidden;
+  position: relative;
   margin: 4px 2px;
   padding: 5px;
   border-bottom: 1px solid var(--calendarBorderColor);
@@ -11,6 +11,17 @@ $fullColorGradient: rgba(244, 245, 246, 0.2);
   &:global(.colorImpaired) {
     border-left-width: 5px;
   }
+}
+
+.underlay {
+  @add-mixin cover;
+}
+
+.overlay {
+  @add-mixin linkOverlay;
+
+  position: relative;
+  overflow-x: hidden;
 }
 
 .info,
@@ -37,6 +48,8 @@ $fullColorGradient: rgba(244, 245, 246, 0.2);
 
 .statusIcon {
   margin-left: 3px;
+  cursor: default;
+  pointer-events: all;
 }
 
 /*

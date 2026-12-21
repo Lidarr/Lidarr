@@ -61,12 +61,13 @@ class AgendaEvent extends Component {
     const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfTracks);
 
     return (
-      <div>
+      <div className={styles.event}>
         <Link
-          className={styles.event}
-          component="div"
+          className={styles.underlay}
           onPress={this.onPress}
-        >
+        />
+
+        <div className={styles.overlay}>
           <div className={styles.date}>
             {
               showDate &&
@@ -102,19 +103,22 @@ class AgendaEvent extends Component {
 
           {
             !!queueItem &&
-              <CalendarEventQueueDetails
-                {...queueItem}
-              />
+              <span className={styles.statusIcon}>
+                <CalendarEventQueueDetails
+                  {...queueItem}
+                />
+              </span>
           }
 
           {
             !queueItem && grabbed &&
               <Icon
+                className={styles.statusIcon}
                 name={icons.DOWNLOADING}
                 title={translate('AlbumIsDownloading')}
               />
           }
-        </Link>
+        </div>
       </div>
     );
   }
