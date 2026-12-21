@@ -78,5 +78,66 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
             Mocker.GetMock<IXbmcJsonApiProxy>()
                   .Verify(v => v.UpdateLibrary(_settings, null), Times.Once());
         }
+
+        private void GivenAudioPlaying()
+        {
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Setup(s => s.GetActivePlayers(_settings))
+                  .Returns(new List<ActivePlayer> { new ActivePlayer(1, "audio") });
+        }
+
+        [Test]
+        public void should_not_update_when_audio_is_playing_and_always_update_is_disabled()
+        {
+            _settings.AlwaysUpdate = false;
+            GivenAudioPlaying();
+
+            var artist = Builder<Music.Artist>.CreateNew()
+                                        .With(s => s.ForeignArtistId = MB_ID)
+                                        .Build();
+
+            Subject.Update(_settings, artist);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.UpdateLibrary(_settings, It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_not_clean_when_audio_is_playing_and_always_update_is_disabled()
+        {
+            _settings.AlwaysUpdate = false;
+            GivenAudioPlaying();
+
+            Subject.Clean(_settings);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.CleanLibrary(_settings), Times.Never());
+        }
+
+        [Test]
+        public void should_clean_when_nothing_is_playing_and_always_update_is_disabled()
+        {
+            _settings.AlwaysUpdate = false;
+
+            Subject.Clean(_settings);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.CleanLibrary(_settings), Times.Once());
+        }
+
+        [Test]
+        public void should_clean_when_audio_is_playing_and_always_update_is_enabled()
+        {
+            _settings.AlwaysUpdate = true;
+            GivenAudioPlaying();
+
+            Subject.Clean(_settings);
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.CleanLibrary(_settings), Times.Once());
+
+            Mocker.GetMock<IXbmcJsonApiProxy>()
+                  .Verify(v => v.GetActivePlayers(_settings), Times.Never());
+        }
     }
 }
