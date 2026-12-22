@@ -169,6 +169,12 @@ namespace NzbDrone.Host
                 using var host = builder.Build();
                 shouldRestart = RunWithRestartCheck(host);
             }
+            catch (TerminateApplicationException)
+            {
+                // Intentional shutdown (e.g. another instance is already running), not a plugin failure,
+                // so don't retry without plugins; let Start handle it.
+                throw;
+            }
             catch (Exception e)
             {
                 if (usePlugins)
