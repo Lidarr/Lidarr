@@ -235,10 +235,30 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
 
-        [Test]
-        public void should_return_false_if_album_duration_is_zero_and_min_size_is_set()
+        // No duration or track count: assumes 35 minutes, so MP3-192 (150-210 kbps) allows ~38.5-53.8 MiB
+        // 20 tracks, no duration: assumes 20 x 3 = 60 minutes, so MP3-192 allows ~65.9-92.3 MiB
+        [TestCase(0, 30, false)]
+        [TestCase(0, 50, true)]
+        [TestCase(0, 60, false)]
+        [TestCase(20, 50, false)]
+        [TestCase(20, 80, true)]
+        [TestCase(20, 100, false)]
+        public void should_use_default_runtime_if_album_duration_is_zero(int trackCount, int sizeInMegaBytes, bool expectedResult)
         {
             GivenAlbumWithUnknownDuration();
+            _parseResultSingle.Albums.First().AlbumReleases.Value[0].TrackCount = trackCount;
+            _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
+            _qualityType.MinSize = 150;
+            _qualityType.MaxSize = 210;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().Be(expectedResult);
+        }
+
+        [Test]
+        public void should_return_false_if_album_duration_is_zero_and_size_is_below_minimum_for_default_runtime()
+        {
+            GivenAlbumWithUnknownDuration();
+            _parseResultSingle.Release.Size = 30.Megabytes();
             _qualityType.MinSize = 150;
             _qualityType.MaxSize = null;
 
@@ -246,9 +266,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_album_duration_is_zero_and_max_size_is_set()
+        public void should_return_false_if_album_duration_is_zero_and_size_is_above_maximum_for_default_runtime()
         {
             GivenAlbumWithUnknownDuration();
+            _parseResultSingle.Release.Size = 60.Megabytes();
             _qualityType.MinSize = 0;
             _qualityType.MaxSize = 210;
 
