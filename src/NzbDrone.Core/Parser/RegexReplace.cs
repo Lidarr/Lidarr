@@ -46,5 +46,10 @@ namespace NzbDrone.Core.Parser
 
             return result;
         }
+
+        public override string ToString()
+        {
+            return _regex.ToString();
+        }
     }
 }
