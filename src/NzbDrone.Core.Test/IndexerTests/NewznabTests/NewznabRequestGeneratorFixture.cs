@@ -61,5 +61,17 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             page.Url.Query.Should().Contain("artist=Alien%20Ant%20Farm");
             page.Url.Query.Should().Contain("album=TruANT");
         }
+
+        [Test]
+        public void should_not_send_empty_q_for_audio_search()
+        {
+            _capabilities.SupportedAudioSearchParameters = new[] { "q", "artist", "album" };
+
+            var results = Subject.GetSearchRequests(_singleAlbumSearchCriteria);
+
+            var page = results.GetAllTiers().First().First();
+
+            page.Url.Query.Should().NotContain("&q=");
+        }
     }
 }
