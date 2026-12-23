@@ -203,6 +203,38 @@ namespace NzbDrone.Core.Test.ParserTests
             parseResult.AlbumTitle.ToLowerInvariant().Should().Be("black sabbath");
         }
 
+        [TestCase("Mark Knopfler", "Shangri-La", "Mark Knopfler-Shangri-La-CD-FLAC-2004-flicFLAC-T1T", "Shangri-La", "")]
+        [TestCase("Mark Knopfler", "Shangri-La", "Mark_Knopfler-Shangri-La-(Deluxe_Edition)-2CD-FLAC-2004-GRP", "Shangri-La", "Deluxe Edition")]
+        [TestCase("Mark Knopfler", "Shangri-La", "Mark Knopfler - Shangri-La (2004) [FLAC]", "Shangri-La", "")]
+        [TestCase("T-Pain", "T-Pain", "T-Pain-T-Pain-CD-FLAC-2004-GRP", "T-Pain", "")]
+        [TestCase("Artist", "Lo-Fi Hi-Fi", "Artist-Lo-Fi_Hi-Fi-WEB-FLAC-2004-GRP", "Lo-Fi Hi-Fi", "")]
+        [TestCase("Artist", "Shangri-La!", "Artist-Shangri-La-CD-FLAC-2004-GRP", "Shangri-La", "")]
+        [TestCase("Artist", "Shangri-La (Live)", "Artist-Shangri-La-Live-CD-FLAC-2004-GRP", "Shangri-La-Live", "")]
+        [TestCase("Artist", "Lo-Fi, Part 2", "Artist-Lo-Fi_Part_2-CD-FLAC-2004-GRP", "Lo-Fi Part 2", "")]
+        [TestCase("Artist", "Who's Lo-Fi", "Artist-Whos_Lo-Fi-CD-FLAC-2004-GRP", "Whos Lo-Fi", "")]
+        [TestCase("Artist", "_-_", "Artist-Other-CD-FLAC-2004-GRP", "Other", "")]
+        [TestCase("Artist", "A-C", "Artist-DNA-CD-FLAC-2004-GRP", "DNA", "")]
+        [TestCase("Artist", "Thriller", "Artist-Other-CD-FLAC-2004-GRP", "Other", "")]
+        public void should_keep_hyphens_of_searched_album_in_album_title(string artist, string album, string releaseTitle, string expectedAlbum, string expectedVersion)
+        {
+            GivenSearchCriteria(artist, album);
+            var parseResult = Parser.Parser.ParseAlbumTitle(releaseTitle, _albums);
+            parseResult.ArtistName.Should().Be(artist);
+            parseResult.AlbumTitle.Should().Be(expectedAlbum);
+            parseResult.ReleaseVersion.Should().Be(expectedVersion);
+            parseResult.ReleaseYear.Should().Be(2004);
+            parseResult.ReleaseTitle.Should().Be(releaseTitle);
+        }
+
+        [Test]
+        public void should_prefer_longest_searched_album_when_keeping_hyphens()
+        {
+            GivenSearchCriteria("Artist", "Lo-Fi");
+            GivenSearchCriteria("Artist", "Lo-Fi-Nights");
+            var parseResult = Parser.Parser.ParseAlbumTitle("Artist-Lo-Fi-Nights-CD-FLAC-2004-GRP", _albums);
+            parseResult.AlbumTitle.Should().Be("Lo-Fi-Nights");
+        }
+
         [TestCase("Captain-Discography_1998_-_2001-CD-FLAC-2007-UTP", 1998, 2001)]
         [TestCase("(Heavy Metal) Aria - Discography(46 CD) [1985 - 2015]", 1985, 2015)]
         [TestCase("Led Zeppelin - Studio Discography 1969-1982 (10 albums)(flac)", 1969, 1982)]

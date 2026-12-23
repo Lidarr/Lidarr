@@ -72,7 +72,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                 try
                 {
-                    var parsedAlbumInfo = Parser.Parser.ParseAlbumTitle(report.Title);
+                    var parsedAlbumInfo = Parser.Parser.ParseAlbumTitle(report.Title, searchCriteria?.Albums);
 
                     if (parsedAlbumInfo == null && searchCriteria != null)
                     {
