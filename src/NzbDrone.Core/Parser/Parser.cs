@@ -13,6 +13,9 @@ namespace NzbDrone.Core.Parser
 {
     public static class Parser
     {
+        // Private use character that stands in for a hyphen that belongs to an album title while parsing
+        private const char AlbumHyphenPlaceholder = '\uE000';
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Parser));
 
         private static readonly Regex[] ReportMusicTitleRegex = new[]
@@ -237,6 +240,8 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex AfterDashRegex = new Regex(@"[-:].*", RegexOptions.Compiled);
 
+        private static readonly Regex HyphenatedWordRegex = new Regex(@"[^\W_]\p{Pd}[^\W_]", RegexOptions.Compiled);
+
         public static ParsedTrackInfo ParseMusicPath(string path)
         {
             var fileInfo = new FileInfo(path);
@@ -418,7 +423,7 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        public static ParsedAlbumInfo ParseAlbumTitle(string title)
+        public static ParsedAlbumInfo ParseAlbumTitle(string title, List<Album> searchedAlbums = null)
         {
             try
             {
@@ -438,6 +443,11 @@ namespace NzbDrone.Core.Parser
                 simpleTitle = WebsitePostfixRegex.Replace(simpleTitle);
 
                 simpleTitle = CleanTorrentSuffixRegex.Replace(simpleTitle);
+
+                if (searchedAlbums != null)
+                {
+                    simpleTitle = ProtectAlbumHyphens(simpleTitle, searchedAlbums);
+                }
 
                 var airDateMatch = AirDateRegex.Match(simpleTitle);
                 if (airDateMatch.Success)
@@ -718,11 +728,31 @@ namespace NzbDrone.Core.Parser
             return parseResult.ArtistName;
         }
 
+        // A hyphen also separates the parts of a release title, so "Artist-Shangri-La-CD" is only unambiguous when the album is known
+        private static string ProtectAlbumHyphens(string title, List<Album> albums)
+        {
+            var albumPatterns = albums.Select(a => a.Title.RemoveAccent())
+                .Where(t => HyphenatedWordRegex.IsMatch(t))
+                .OrderByDescending(t => t.Length)
+                .Select(t => string.Join(@"[\W_]*", Regex.Split(t, @"[\W_]+").Where(w => w.Length > 0)))
+                .ToList();
+
+            if (albumPatterns.Empty())
+            {
+                return title;
+            }
+
+            return Regex.Replace(title,
+                @"(?<![^\W_])(?:" + string.Join("|", albumPatterns) + @")(?![^\W_])",
+                m => m.Value.Replace('-', AlbumHyphenPlaceholder),
+                RegexOptions.IgnoreCase);
+        }
+
         private static ParsedAlbumInfo ParseAlbumMatchCollection(MatchCollection matchCollection, string releaseTitle)
         {
-            var artistName = matchCollection[0].Groups["artist"].Value.Replace('.', ' ').Replace('_', ' ');
-            var albumTitle = matchCollection[0].Groups["album"].Value.Replace('.', ' ').Replace('_', ' ');
-            var releaseVersion = matchCollection[0].Groups["version"].Value.Replace('.', ' ').Replace('_', ' ');
+            var artistName = matchCollection[0].Groups["artist"].Value.Replace('.', ' ').Replace('_', ' ').Replace(AlbumHyphenPlaceholder, '-');
+            var albumTitle = matchCollection[0].Groups["album"].Value.Replace('.', ' ').Replace('_', ' ').Replace(AlbumHyphenPlaceholder, '-');
+            var releaseVersion = matchCollection[0].Groups["version"].Value.Replace('.', ' ').Replace('_', ' ').Replace(AlbumHyphenPlaceholder, '-');
             artistName = RequestInfoRegex.Replace(artistName, "").Trim(' ');
             albumTitle = RequestInfoRegex.Replace(albumTitle, "").Trim(' ');
             releaseVersion = RequestInfoRegex.Replace(releaseVersion, "").Trim(' ');
