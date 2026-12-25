@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Linq.Expressions;
+using Dapper;
 using NzbDrone.Common;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
@@ -116,7 +119,20 @@ namespace NzbDrone.Core.MediaFiles
         {
             // ensure path ends with a single trailing path separator to avoid matching partial paths
             var safePath = path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            return _database.Query<TrackFile>(new SqlBuilder(_database.DatabaseType).Where<TrackFile>(x => x.Path.StartsWith(safePath))).ToList();
+
+            // Finding the ids first is much faster than filtering the large rows
+            using var conn = _database.OpenConnection();
+            var like = _database.DatabaseType == DatabaseType.PostgreSQL ? "ILIKE" : "LIKE";
+            var ids = conn.Query<int>($"SELECT \"Id\" FROM \"TrackFiles\" WHERE \"Path\" {like} @safePath || '%'", new { safePath }).ToList();
+
+            var files = new List<TrackFile>();
+            foreach (var batch in ids.Chunk(1000))
+            {
+                var wanted = batch.ToList();
+                files.AddRange(_database.Query<TrackFile>(new SqlBuilder(_database.DatabaseType).Where<TrackFile>(x => wanted.Contains(x.Id))));
+            }
+
+            return files;
         }
 
         public TrackFile GetFileWithPath(string path)
@@ -126,16 +142,50 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<TrackFile> GetFileWithPath(List<string> paths)
         {
+            var dict = new Dictionary<int, TrackFile>();
+
+            // Most paths are stored exactly as they are on disk, so look those up with the Path index
+            foreach (var batch in paths.Distinct().Chunk(500))
+            {
+                var wanted = batch.ToList();
+                QueryWithTracks(dict, x => wanted.Contains(x.Path));
+            }
+
+            // The others can still be the same path, e.g. in another case or unicode form.
+            // Compare those in code, but read only the ids and paths
+            var found = dict.Values.Select(x => x.Path).ToHashSet();
+            var remaining = paths.Where(x => !found.Contains(x)).ToHashSet(PathEqualityComparer.Instance);
+
+            if (remaining.Any())
+            {
+                foreach (var batch in GetIdsWithPath(remaining).Where(x => !dict.ContainsKey(x)).ToList().Chunk(1000))
+                {
+                    var ids = batch.ToList();
+                    QueryWithTracks(dict, x => ids.Contains(x.Id));
+                }
+            }
+
+            return dict.Values.ToList();
+        }
+
+        private List<int> GetIdsWithPath(HashSet<string> paths)
+        {
+            using var conn = _database.OpenConnection();
+
+            return conn.Query<(int Id, string Path)>("SELECT \"Id\", \"Path\" FROM \"TrackFiles\"")
+                .Where(x => paths.Contains(x.Path))
+                .Select(x => x.Id)
+                .ToList();
+        }
+
+        private void QueryWithTracks(Dictionary<int, TrackFile> dict, Expression<Func<TrackFile, bool>> where)
+        {
             // use more limited join for speed
             var builder = new SqlBuilder(_database.DatabaseType)
-                .LeftJoin<TrackFile, Track>((f, t) => f.Id == t.TrackFileId);
+                .LeftJoin<TrackFile, Track>((f, t) => f.Id == t.TrackFileId)
+                .Where(where);
 
-            var dict = new Dictionary<int, TrackFile>();
             _ = _database.QueryJoined<TrackFile, Track>(builder, (file, track) => MapTrack(dict, file, track)).ToList();
-            var all = dict.Values.ToList();
-
-            var joined = all.Join(paths, x => x.Path, x => x, (file, path) => file, PathEqualityComparer.Instance).ToList();
-            return joined;
         }
 
         private TrackFile MapTrack(Dictionary<int, TrackFile> dict, TrackFile file, Track track)

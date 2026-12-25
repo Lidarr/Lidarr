@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -60,6 +61,13 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .TheNext(1)
                 .With(c => c.Path = @"C:\Test\Path\Artist\somefile2.flac".AsOsAgnostic())
                 .BuildListOfNew();
+
+            // All paths must be valid, they are compared as paths
+            foreach (var file in files.Skip(2))
+            {
+                file.Path = $@"C:\Test\Other\{file.Path}".AsOsAgnostic();
+            }
+
             Db.InsertMany(files);
 
             var track = Builder<Track>.CreateListOfSize(10)
@@ -146,6 +154,84 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var firstReleaseFiles = Subject.GetFilesWithBasePath(dir.AsOsAgnostic());
             firstReleaseFiles.Should().HaveCount(2);
+        }
+
+        [Test]
+        public void get_files_by_paths_should_return_only_those_files_with_tracks()
+        {
+            VerifyData();
+            var paths = new List<string>
+            {
+                @"C:\Test\Path\Artist\somefile2.flac".AsOsAgnostic(),
+                @"C:\Test\Path\Artist\missing.flac".AsOsAgnostic()
+            };
+
+            var files = Subject.GetFileWithPath(paths);
+
+            files.Should().ContainSingle();
+            files.Single().Path.Should().Be(paths[0]);
+            files.Single().Tracks.Value.Should().ContainSingle();
+        }
+
+        [Test]
+        public void get_files_by_paths_should_work_with_more_paths_than_one_batch()
+        {
+            VerifyData();
+            var paths = Enumerable.Range(0, 1200).Select(i => $@"C:\Test\Path\Artist\missing{i}.flac".AsOsAgnostic()).ToList();
+            paths.Add(@"C:\Test\Path\Artist\somefile1.flac".AsOsAgnostic());
+
+            Subject.GetFileWithPath(paths).Should().ContainSingle();
+        }
+
+        [Test]
+        public void get_files_by_paths_should_find_a_file_stored_with_another_unicode_form()
+        {
+            var path = (@"C:\Test\Path\Artist\" + "D\u00e9j\u00e0 Vu.flac").AsOsAgnostic();
+            var file = Builder<TrackFile>.CreateNew()
+                .With(c => c.Id = 0)
+                .With(c => c.Path = path)
+                .With(c => c.Quality = new QualityModel(Quality.MP3_192))
+                .Build();
+            Db.Insert(file);
+
+            Subject.GetFileWithPath(new List<string> { path.Normalize(NormalizationForm.FormD) }).Should().ContainSingle();
+        }
+
+        [TestCase(@"C:\Test\Path\Artist\\extra.flac")]
+        [TestCase(@"C:\Test\Path\Artist\extra.flac ")]
+        public void get_files_by_paths_should_find_a_file_stored_with_an_unclean_path(string storedPath)
+        {
+            var file = Builder<TrackFile>.CreateNew()
+                .With(c => c.Id = 0)
+                .With(c => c.Path = storedPath.AsOsAgnostic())
+                .With(c => c.Quality = new QualityModel(Quality.MP3_192))
+                .Build();
+            Db.Insert(file);
+
+            var path = @"C:\Test\Path\Artist\extra.flac".AsOsAgnostic();
+
+            Subject.GetFileWithPath(new List<string> { path }).Should().ContainSingle();
+        }
+
+        [Test]
+        [Platform("Win")]
+        public void get_files_by_paths_should_ignore_case_on_windows()
+        {
+            Subject.GetFileWithPath(new List<string> { @"c:\test\path\ARTIST\somefile1.flac" }).Should().ContainSingle();
+        }
+
+        [Test]
+        public void get_files_by_base_path_should_ignore_case()
+        {
+            Subject.GetFilesWithBasePath(@"C:\Test\Path\ARTIST".AsOsAgnostic()).Should().HaveCount(2);
+        }
+
+        [Test]
+        public void get_files_by_paths_should_return_nothing_for_no_paths()
+        {
+            VerifyData();
+
+            Subject.GetFileWithPath(new List<string>()).Should().BeEmpty();
         }
 
         [Test]
