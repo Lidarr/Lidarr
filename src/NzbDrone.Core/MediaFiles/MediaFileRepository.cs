@@ -1,9 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Linq.Expressions;
-using Dapper;
 using NzbDrone.Common;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
@@ -129,50 +126,44 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<TrackFile> GetFileWithPath(List<string> paths)
         {
-            var dict = new Dictionary<int, TrackFile>();
-
-            // Most paths are stored exactly as they are on disk, so look those up with the Path index
-            foreach (var batch in paths.Distinct().Chunk(500))
+            if (!paths.Any())
             {
-                var wanted = batch.ToList();
-                QueryWithTracks(dict, x => wanted.Contains(x.Path));
+                return new List<TrackFile>();
             }
 
-            // The others can still be the same path, e.g. in another case or unicode form.
-            // Compare those in code, but read only the ids and paths
-            var found = dict.Values.Select(x => x.Path).ToHashSet();
-            var remaining = paths.Where(x => !found.Contains(x)).ToHashSet(PathEqualityComparer.Instance);
+            var folder = GetCommonFolder(paths);
 
-            if (remaining.Any())
+            // Backslash is the escape character of ILIKE
+            if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                foreach (var batch in GetIdsWithPath(remaining).Where(x => !dict.ContainsKey(x)).ToList().Chunk(1000))
-                {
-                    var ids = batch.ToList();
-                    QueryWithTracks(dict, x => ids.Contains(x.Id));
-                }
+                folder = folder.Replace(@"\", @"\\");
             }
 
-            return dict.Values.ToList();
-        }
-
-        private List<int> GetIdsWithPath(HashSet<string> paths)
-        {
-            using var conn = _database.OpenConnection();
-
-            return conn.Query<(int Id, string Path)>("SELECT \"Id\", \"Path\" FROM \"TrackFiles\"")
-                .Where(x => paths.Contains(x.Path))
-                .Select(x => x.Id)
-                .ToList();
-        }
-
-        private void QueryWithTracks(Dictionary<int, TrackFile> dict, Expression<Func<TrackFile, bool>> where)
-        {
             // use more limited join for speed
             var builder = new SqlBuilder(_database.DatabaseType)
                 .LeftJoin<TrackFile, Track>((f, t) => f.Id == t.TrackFileId)
-                .Where(where);
+                .Where<TrackFile>(f => f.Path.StartsWith(folder));
 
+            var dict = new Dictionary<int, TrackFile>();
             _ = _database.QueryJoined<TrackFile, Track>(builder, (file, track) => MapTrack(dict, file, track)).ToList();
+            var all = dict.Values.ToList();
+
+            var joined = all.Join(paths, x => x.Path, x => x, (file, path) => file, PathEqualityComparer.Instance).ToList();
+            return joined;
+        }
+
+        private static string GetCommonFolder(List<string> paths)
+        {
+            var prefix = paths[0];
+
+            // Stop at non ASCII characters, those can be stored in another case or unicode form
+            foreach (var path in paths)
+            {
+                var length = prefix.Zip(path).TakeWhile(x => x.First == x.Second && char.IsAscii(x.First)).Count();
+                prefix = prefix.Substring(0, length);
+            }
+
+            return prefix.Substring(0, prefix.LastIndexOf(Path.DirectorySeparatorChar) + 1);
         }
 
         private TrackFile MapTrack(Dictionary<int, TrackFile> dict, TrackFile file, Track track)

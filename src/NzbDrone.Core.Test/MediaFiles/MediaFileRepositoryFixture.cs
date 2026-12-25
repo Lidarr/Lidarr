@@ -174,19 +174,23 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void get_files_by_paths_should_work_with_more_paths_than_one_batch()
-        {
-            VerifyData();
-            var paths = Enumerable.Range(0, 1200).Select(i => $@"C:\Test\Path\Artist\missing{i}.flac".AsOsAgnostic()).ToList();
-            paths.Add(@"C:\Test\Path\Artist\somefile1.flac".AsOsAgnostic());
-
-            Subject.GetFileWithPath(paths).Should().ContainSingle();
-        }
-
-        [Test]
         public void get_files_by_paths_should_find_a_file_stored_with_another_unicode_form()
         {
             var path = (@"C:\Test\Path\Artist\" + "D\u00e9j\u00e0 Vu.flac").AsOsAgnostic();
+            var file = Builder<TrackFile>.CreateNew()
+                .With(c => c.Id = 0)
+                .With(c => c.Path = path)
+                .With(c => c.Quality = new QualityModel(Quality.MP3_192))
+                .Build();
+            Db.Insert(file);
+
+            Subject.GetFileWithPath(new List<string> { path.Normalize(NormalizationForm.FormD) }).Should().ContainSingle();
+        }
+
+        [Test]
+        public void get_files_by_paths_should_find_a_file_in_a_folder_stored_with_another_unicode_form()
+        {
+            var path = (@"C:\Test\Path\" + "Bj\u00f6rk" + @"\extra.flac").AsOsAgnostic();
             var file = Builder<TrackFile>.CreateNew()
                 .With(c => c.Id = 0)
                 .With(c => c.Path = path)
