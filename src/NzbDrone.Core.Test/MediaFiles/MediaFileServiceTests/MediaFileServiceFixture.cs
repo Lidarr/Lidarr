@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Music;
+using NzbDrone.Core.Music.Events;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.MediaFiles.TrackFileMovingServiceTests
@@ -60,6 +62,23 @@ namespace NzbDrone.Core.Test.MediaFiles.TrackFileMovingServiceTests
             Subject.Add(_trackFiles[0]);
 
             VerifyEventPublished<TrackFileAddedEvent>(Times.Once());
+        }
+
+        [Test]
+        [Platform("Linux")]
+        public void should_not_move_files_of_folder_with_other_case()
+        {
+            _trackFiles[0].Path = "/music/Scandal/track.flac";
+            _trackFiles[1].Path = "/music/SCANDAL/track.flac";
+
+            Mocker.GetMock<IMediaFileRepository>()
+                  .Setup(v => v.GetFilesWithBasePath("/music/Scandal"))
+                  .Returns(_trackFiles.Take(2).ToList());
+
+            Subject.Handle(new ArtistMovedEvent(new Artist(), "/music/Scandal", "/other/Scandal"));
+
+            _trackFiles[0].Path.Should().Be("/other/Scandal/track.flac");
+            _trackFiles[1].Path.Should().Be("/music/SCANDAL/track.flac");
         }
     }
 }
