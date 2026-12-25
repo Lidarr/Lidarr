@@ -119,20 +119,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             // ensure path ends with a single trailing path separator to avoid matching partial paths
             var safePath = path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-            // Finding the ids first is much faster than filtering the large rows
-            using var conn = _database.OpenConnection();
-            var like = _database.DatabaseType == DatabaseType.PostgreSQL ? "ILIKE" : "LIKE";
-            var ids = conn.Query<int>($"SELECT \"Id\" FROM \"TrackFiles\" WHERE \"Path\" {like} @safePath || '%'", new { safePath }).ToList();
-
-            var files = new List<TrackFile>();
-            foreach (var batch in ids.Chunk(1000))
-            {
-                var wanted = batch.ToList();
-                files.AddRange(_database.Query<TrackFile>(new SqlBuilder(_database.DatabaseType).Where<TrackFile>(x => wanted.Contains(x.Id))));
-            }
-
-            return files;
+            return _database.Query<TrackFile>(new SqlBuilder(_database.DatabaseType).Where<TrackFile>(x => x.Path.StartsWith(safePath))).ToList();
         }
 
         public TrackFile GetFileWithPath(string path)
