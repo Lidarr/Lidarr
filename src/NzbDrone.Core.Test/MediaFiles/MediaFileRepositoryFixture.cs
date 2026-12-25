@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -146,6 +147,23 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var firstReleaseFiles = Subject.GetFilesWithBasePath(dir.AsOsAgnostic());
             firstReleaseFiles.Should().HaveCount(2);
+        }
+
+        [Test]
+        public void get_files_by_base_path_should_cope_with_backslash_in_path()
+        {
+            VerifyData();
+
+            var folder = Path.Combine(@"C:\Test".AsOsAgnostic(), @"AC\DC");
+
+            var file = Builder<TrackFile>.CreateNew()
+                .With(c => c.Id = 0)
+                .With(c => c.Quality = new QualityModel(Quality.MP3_192))
+                .With(c => c.Path = Path.Combine(folder, "somefile1.flac"))
+                .Build();
+            Db.Insert(file);
+
+            Subject.GetFilesWithBasePath(folder).Should().HaveCount(1);
         }
 
         [Test]
