@@ -355,7 +355,7 @@ namespace NzbDrone.Core.Datastore
 
             Visit(body.Arguments[0]);
 
-            _sb.Append(" || '%')");
+            _sb.Append(" || '%' ESCAPE '')");
         }
 
         private void ParseStartsWith(MethodCallExpression body)
@@ -368,7 +368,7 @@ namespace NzbDrone.Core.Datastore
 
             Visit(body.Arguments[0]);
 
-            _sb.Append(" || '%')");
+            _sb.Append(" || '%' ESCAPE '')");
         }
 
         private void ParseEndsWith(MethodCallExpression body)
@@ -381,7 +381,7 @@ namespace NzbDrone.Core.Datastore
 
             Visit(body.Arguments[0]);
 
-            _sb.Append(')');
+            _sb.Append(" ESCAPE '')");
         }
 
         public override string ToString()
