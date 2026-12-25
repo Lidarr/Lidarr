@@ -4,6 +4,7 @@ using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Music;
 using NzbDrone.Core.Test.Framework;
@@ -115,6 +116,28 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.Clean(_artist.Path, FilesOnDisk(trackFiles));
 
             Mocker.GetMock<ITrackService>().Verify(c => c.SetFileIds(It.Is<List<Track>>(x => x.Count == 0)), Times.Once());
+        }
+
+        [TestCase(true, 0)]
+        [TestCase(false, 1)]
+        [Platform("Linux")]
+        public void should_only_delete_files_of_folder_with_other_case_if_they_do_not_exist(bool exists, int deleted)
+        {
+            var trackFiles = Builder<TrackFile>.CreateListOfSize(1)
+                                .All()
+                                .With(c => c.Path = "/music/SCANDAL/track.flac")
+                                .Build();
+
+            GivenTrackFiles(trackFiles);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(c => c.FileExists("/music/SCANDAL/track.flac"))
+                  .Returns(exists);
+
+            Subject.Clean("/music/Scandal", new List<string> { "/music/Scandal/track.flac" });
+
+            Mocker.GetMock<IMediaFileService>()
+                .Verify(c => c.DeleteMany(It.Is<List<TrackFile>>(x => x.Count == deleted), DeleteMediaFileReason.MissingFromDisk), Times.Once());
         }
     }
 }
