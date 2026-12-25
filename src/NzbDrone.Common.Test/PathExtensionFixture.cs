@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using FluentAssertions;
@@ -325,6 +326,14 @@ namespace NzbDrone.Common.Test
             var path2 = @"C:\Test\file.mkv".AsOsAgnostic().Normalize(NormalizationForm.FormD);
 
             path1.PathEquals(path2);
+        }
+
+        [Test]
+        public void get_longest_common_path_should_be_empty_for_paths_without_a_common_folder()
+        {
+            var paths = new List<string> { @"C:\Test\file.mkv", @"D:\Test\file.mkv" };
+
+            paths.GetLongestCommonPath().Should().BeEmpty();
         }
     }
 }

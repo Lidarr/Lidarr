@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NzbDrone.Common;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Music;
@@ -126,12 +127,13 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<TrackFile> GetFileWithPath(List<string> paths)
         {
-            if (!paths.Any())
+            if (paths.Count == 0)
             {
-                return new List<TrackFile>();
+                return [];
             }
 
-            var folder = GetCommonFolder(paths);
+            // Stop at non ASCII characters, those can be stored in another case or unicode form
+            var folder = paths.Select(p => new string(p.TakeWhile(char.IsAscii).ToArray())).ToList().GetLongestCommonPath();
 
             // Backslash is the escape character of ILIKE
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
@@ -150,20 +152,6 @@ namespace NzbDrone.Core.MediaFiles
 
             var joined = all.Join(paths, x => x.Path, x => x, (file, path) => file, PathEqualityComparer.Instance).ToList();
             return joined;
-        }
-
-        private static string GetCommonFolder(List<string> paths)
-        {
-            var prefix = paths[0];
-
-            // Stop at non ASCII characters, those can be stored in another case or unicode form
-            foreach (var path in paths)
-            {
-                var length = prefix.Zip(path).TakeWhile(x => x.First == x.Second && char.IsAscii(x.First)).Count();
-                prefix = prefix.Substring(0, length);
-            }
-
-            return prefix.Substring(0, prefix.LastIndexOf(Path.DirectorySeparatorChar) + 1);
         }
 
         private TrackFile MapTrack(Dictionary<int, TrackFile> dict, TrackFile file, Track track)
