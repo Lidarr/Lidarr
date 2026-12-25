@@ -38,9 +38,11 @@ namespace NzbDrone.Core.MediaFiles
         {
             var dbFiles = _mediaFileService.GetFilesWithBasePath(folder);
 
+            var subFolders = new Dictionary<string, string[]>();
+
             // get files in database that are missing on disk and remove from database
             var missingFiles = dbFiles.ExceptBy(x => x.Path, filesOnDisk, x => x, PathEqualityComparer.Instance)
-                                      .Where(x => !ExistsInSimilarFolder(folder, x.Path))
+                                      .Where(x => !ExistsInSimilarFolder(folder, x.Path, subFolders))
                                       .ToList();
 
             _logger.Debug("The following files no longer exist on disk, removing from db:\n{0}",
@@ -54,13 +56,42 @@ namespace NzbDrone.Core.MediaFiles
             _trackService.SetFileIds(orphanedTracks);
         }
 
-        private bool ExistsInSimilarFolder(string folder, string path)
+        private bool ExistsInSimilarFolder(string folder, string path, Dictionary<string, string[]> subFolders)
         {
             // The database ignores case when it looks for files in a folder. Where file systems are case sensitive
             // that also returns the files of another folder, for example those of SCANDAL for Scandal
-            return OsInfo.IsLinux &&
-                   !path.StartsWith(folder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
-                   _diskProvider.FileExists(path);
+            var scannedFolder = folder.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+            if (!OsInfo.IsLinux ||
+                path.StartsWith(scannedFolder, StringComparison.Ordinal) ||
+                !_diskProvider.FileExists(path))
+            {
+                return false;
+            }
+
+            // Some mounts ignore case (SMB shares for example), so the file can be found by the old name of a
+            // renamed folder. Only keep it if each of its folders is listed with exactly this name
+            var directory = Path.GetDirectoryName(path);
+
+            while (directory != null && !scannedFolder.StartsWith(directory, StringComparison.Ordinal))
+            {
+                var parent = Path.GetDirectoryName(directory);
+
+                if (!subFolders.TryGetValue(parent, out var names))
+                {
+                    names = _diskProvider.GetDirectories(parent).ToArray();
+                    subFolders.Add(parent, names);
+                }
+
+                if (!names.Contains(directory, StringComparer.Ordinal))
+                {
+                    return false;
+                }
+
+                directory = parent;
+            }
+
+            return true;
         }
     }
 }

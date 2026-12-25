@@ -118,10 +118,11 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<ITrackService>().Verify(c => c.SetFileIds(It.Is<List<Track>>(x => x.Count == 0)), Times.Once());
         }
 
-        [TestCase(true, 0)]
-        [TestCase(false, 1)]
+        [TestCase(true, "/music/SCANDAL", 0)]
+        [TestCase(false, "/music/SCANDAL", 1)]
+        [TestCase(true, "/music/Scandal", 1)]
         [Platform("Linux")]
-        public void should_only_delete_files_of_folder_with_other_case_if_they_do_not_exist(bool exists, int deleted)
+        public void should_only_keep_files_of_folder_with_other_case_if_it_exists(bool exists, string folderOnDisk, int deleted)
         {
             var trackFiles = Builder<TrackFile>.CreateListOfSize(1)
                                 .All()
@@ -133,6 +134,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IDiskProvider>()
                   .Setup(c => c.FileExists("/music/SCANDAL/track.flac"))
                   .Returns(exists);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(c => c.GetDirectories("/music"))
+                  .Returns(new[] { folderOnDisk });
 
             Subject.Clean("/music/Scandal", new List<string> { "/music/Scandal/track.flac" });
 
