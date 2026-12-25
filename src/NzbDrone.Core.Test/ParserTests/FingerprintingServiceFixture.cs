@@ -10,6 +10,8 @@ using Newtonsoft.Json;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -21,6 +23,8 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class FingerprintingServiceFixture : CoreTest<FingerprintingService>
     {
+        private const string UserApiKey = "testUserKey";
+
         public class FingerPrintTest
         {
             public string Request { get; set; }
@@ -30,6 +34,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [SetUp]
         public void Setup()
         {
+            GivenUserApiKey(UserApiKey);
             UseAcoustidResponses();
             /* UseRealHttp(); */
         }
@@ -49,9 +54,304 @@ namespace NzbDrone.Core.Test.ParserTests
                                                   v.Url.Equals(new HttpUri("https://api.acoustid.org/v2/lookup")) &&
                                                   v.Headers.Contains(new KeyValuePair<string, string>("Content-Encoding", "gzip")) &&
                                                   v.Headers.ContentType == "application/x-www-form-urlencoded" &&
-                                                  Encoding.UTF8.GetString(v.ContentData.Decompress()) == response.Request)))
+                                                  Encoding.UTF8.GetString(v.ContentData.Decompress()) == WithUserApiKey(response.Request))))
                     .Returns<HttpRequest>(r => new HttpResponse<LookupResponse>(new HttpResponse(r, new HttpHeader(), response.Response)));
             }
+        }
+
+        private void GivenUserApiKey(string userApiKey)
+        {
+            Mocker.GetMock<IConfigService>()
+                .SetupGet(s => s.AcoustIdUserApiKey)
+                .Returns(userApiKey);
+        }
+
+        // Responses were recorded before the user API key was required, so add it after the client key
+        private static string WithUserApiKey(string request)
+        {
+            return request.Replace("client=QANd68ji1L&", $"client=QANd68ji1L&user={UserApiKey}&");
+        }
+
+        private LocalTrack GivenLocalTrack()
+        {
+            return new LocalTrack { Path = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Media", "nin.mp3") };
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void should_not_lookup_if_user_api_key_not_set(string userApiKey)
+        {
+            GivenUserApiKey(userApiKey);
+
+            var localTrack = GivenLocalTrack();
+            Subject.Lookup(new List<LocalTrack> { localTrack }, 0.5);
+
+            localTrack.AcoustIdResults.Should().BeNull();
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_only_warn_once_for_repeated_lookups_without_user_api_key()
+        {
+            GivenUserApiKey(null);
+
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_send_user_api_key_with_lookup()
+        {
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+
+            var expectedStart = $"client=QANd68ji1L&user={UserApiKey}&";
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LookupResponse>(It.Is<HttpRequest>(r => Encoding.UTF8.GetString(r.ContentData.Decompress()).StartsWith(expectedStart))), Times.Once());
+        }
+
+        private void GivenUserApiKeyRejected()
+        {
+            var error = "{\"error\": {\"code\": 6, \"message\": \"invalid user API key\"}, \"status\": \"error\"}";
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<LookupResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<LookupResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), error, HttpStatusCode.BadRequest)));
+        }
+
+        [Test]
+        public void should_warn_if_user_api_key_rejected()
+        {
+            GivenUserApiKeyRejected();
+
+            var localTrack = GivenLocalTrack();
+            Subject.Lookup(new List<LocalTrack> { localTrack }, 0.5);
+
+            localTrack.AcoustIdResults.Should().BeNull();
+            Subject.IsUserApiKeyRejected().Should().BeTrue();
+
+            Mocker.GetMock<IEventAggregator>()
+                .Verify(v => v.PublishEvent(It.IsAny<AcoustIdUserApiKeyRejectedEvent>()), Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_not_lookup_again_after_user_api_key_rejected()
+        {
+            GivenUserApiKeyRejected();
+
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()), Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_lookup_again_after_rejected_user_api_key_changed()
+        {
+            GivenUserApiKeyRejected();
+
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+
+            GivenUserApiKey("newUserKey");
+
+            Subject.IsUserApiKeyRejected().Should().BeFalse();
+
+            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()), Times.Exactly(2));
+
+            ExceptionVerification.ExpectedWarns(2);
+        }
+
+        [Test]
+        public void should_validate_accepted_user_api_key()
+        {
+            var response = "{\"results\": [], \"status\": \"ok\"}";
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<LookupResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<LookupResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), response, HttpStatusCode.OK)));
+
+            Subject.ValidateUserApiKey("newUserKey").Should().BeTrue();
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LookupResponse>(It.Is<HttpRequest>(r => Encoding.UTF8.GetString(r.ContentData).Contains("&user=newUserKey&"))), Times.Once());
+        }
+
+        [Test]
+        public void should_not_validate_rejected_user_api_key()
+        {
+            GivenUserApiKeyRejected();
+
+            Subject.ValidateUserApiKey("badUserKey").Should().BeFalse();
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void should_not_validate_empty_user_api_key(string userApiKey)
+        {
+            Subject.ValidateUserApiKey(userApiKey).Should().BeFalse();
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()), Times.Never());
+        }
+
+        [Test]
+        public void should_return_null_if_user_api_key_cannot_be_validated()
+        {
+            Mocker.GetMock<IHttpClient>()
+                .Setup(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()))
+                .Throws(new System.Net.WebException("The operation has timed out."));
+
+            Subject.ValidateUserApiKey("newUserKey").Should().BeNull();
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_request_user_key_link()
+        {
+            var response = "{\"status\": \"ok\", \"user\": {\"apikey\": \"UzBdV3X80J\", \"link\": {\"code\": \"WT14-9E3S\", \"url\": \"https://acoustid.org/link?code=WT14-9E3S\", \"expires\": \"2026-12-01T12:15:00+00:00\"}}}";
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<RequestLinkResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<RequestLinkResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), response, HttpStatusCode.OK)));
+
+            var link = Subject.RequestUserKeyLink("http://localhost:8686/settings/mediamanagement");
+
+            link.Should().NotBeNull();
+            link.ApiKey.Should().Be("UzBdV3X80J");
+            link.Code.Should().Be("WT14-9E3S");
+            link.Url.Should().Be("https://acoustid.org/link?code=WT14-9E3S");
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<RequestLinkResponse>(It.Is<HttpRequest>(r => Encoding.UTF8.GetString(r.ContentData).Contains("&return_url=http%3A%2F%2Flocalhost%3A8686%2Fsettings%2Fmediamanagement"))), Times.Once());
+        }
+
+        [Test]
+        public void should_not_send_return_url_that_is_not_http()
+        {
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<RequestLinkResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<RequestLinkResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), "{\"status\": \"error\"}", HttpStatusCode.BadRequest)));
+
+            Subject.RequestUserKeyLink("javascript:alert(1)").Should().BeNull();
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<RequestLinkResponse>(It.Is<HttpRequest>(r => !Encoding.UTF8.GetString(r.ContentData).Contains("return_url"))), Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_retry_user_key_link_request_if_too_many_requests()
+        {
+            var error = "{\"error\": {\"code\": 14, \"message\": \"rate limit exceeded\"}, \"status\": \"error\"}";
+            var response = "{\"status\": \"ok\", \"user\": {\"apikey\": \"UzBdV3X80J\", \"link\": {\"code\": \"WT14-9E3S\", \"url\": \"https://acoustid.org/link?code=WT14-9E3S\", \"expires\": \"2026-12-01T12:15:00+00:00\"}}}";
+            Mocker.GetMock<IHttpClient>()
+                .SetupSequence(o => o.Post<RequestLinkResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<RequestLinkResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), error, HttpStatusCode.TooManyRequests)))
+                .Returns(new HttpResponse<RequestLinkResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), response, HttpStatusCode.OK)));
+
+            Subject.RequestUserKeyLink(null).ApiKey.Should().Be("UzBdV3X80J");
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<RequestLinkResponse>(It.IsAny<HttpRequest>()), Times.Exactly(2));
+        }
+
+        private void GivenUserKeyLinkRequested()
+        {
+            var response = "{\"status\": \"ok\", \"user\": {\"apikey\": \"UzBdV3X80J\", \"link\": {\"code\": \"WT14-9E3S\", \"url\": \"https://acoustid.org/link?code=WT14-9E3S\", \"expires\": \"2099-12-01T12:15:00+00:00\"}}}";
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<RequestLinkResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<RequestLinkResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), response, HttpStatusCode.OK)));
+
+            Subject.RequestUserKeyLink(null);
+        }
+
+        private void GivenUserKeyLinkState(string state)
+        {
+            var response = "{\"status\": \"ok\", \"key\": {\"state\": \"" + state + "\"}}";
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<LinkStatusResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<LinkStatusResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), response, HttpStatusCode.OK)));
+        }
+
+        [Test]
+        public void should_return_expired_if_no_user_key_link_requested()
+        {
+            Subject.CompleteUserKeyLink().State.Should().Be("expired");
+        }
+
+        [Test]
+        public void should_not_return_key_while_user_key_link_pending()
+        {
+            GivenUserKeyLinkRequested();
+            GivenUserKeyLinkState("pending");
+
+            var status = Subject.CompleteUserKeyLink();
+
+            status.State.Should().Be("pending");
+            status.ApiKey.Should().BeNull();
+
+            // Still pending, so it can be completed after approving
+            GivenUserKeyLinkState("approved");
+
+            Subject.CompleteUserKeyLink().ApiKey.Should().Be("UzBdV3X80J");
+        }
+
+        [Test]
+        public void should_return_key_when_user_key_link_approved()
+        {
+            GivenUserKeyLinkRequested();
+            GivenUserKeyLinkState("approved");
+
+            var status = Subject.CompleteUserKeyLink();
+
+            status.State.Should().Be("approved");
+            status.ApiKey.Should().Be("UzBdV3X80J");
+
+            // The link is finished once it's been used
+            Subject.CompleteUserKeyLink().State.Should().Be("expired");
+        }
+
+        [Test]
+        public void should_not_return_key_when_user_key_link_declined()
+        {
+            GivenUserKeyLinkRequested();
+            GivenUserKeyLinkState("declined");
+
+            var status = Subject.CompleteUserKeyLink();
+
+            status.State.Should().Be("declined");
+            status.ApiKey.Should().BeNull();
+        }
+
+        [Test]
+        public void should_get_user_key_link_status()
+        {
+            var response = "{\"status\": \"ok\", \"key\": {\"state\": \"pending\", \"expires\": \"2026-12-01T12:15:00+00:00\"}}";
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.Post<LinkStatusResponse>(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse<LinkStatusResponse>(new HttpResponse(new HttpRequest("dummy"), new HttpHeader(), response, HttpStatusCode.OK)));
+
+            var status = Subject.GetUserKeyLinkStatus("UzBdV3X80J");
+
+            status.State.Should().Be("pending");
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(x => x.Post<LinkStatusResponse>(It.Is<HttpRequest>(r => r.Headers.GetSingleValue("Acoustid-User-Key") == "UzBdV3X80J")), Times.Once());
         }
 
         [Test]
