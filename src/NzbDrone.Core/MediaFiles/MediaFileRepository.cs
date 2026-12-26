@@ -132,7 +132,7 @@ namespace NzbDrone.Core.MediaFiles
                 return [];
             }
 
-            // Stop at non ASCII characters, those can be stored in another case or unicode form
+            // SQLite only ignores case for ASCII, and paths can be stored in another unicode form
             var folder = paths.Select(p => new string(p.TakeWhile(char.IsAscii).ToArray())).ToList().GetLongestCommonPath();
 
             // Backslash is the escape character of ILIKE

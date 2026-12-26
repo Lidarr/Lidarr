@@ -328,10 +328,11 @@ namespace NzbDrone.Common.Test
             path1.PathEquals(path2);
         }
 
-        [Test]
-        public void get_longest_common_path_should_be_empty_for_paths_without_a_common_folder()
+        [TestCase(@"C:\Test\file.mkv", @"D:\Test\file.mkv")]
+        [TestCase("/Test/file.mkv", "/Other/file.mkv")]
+        public void get_longest_common_path_should_be_empty_for_paths_without_a_common_folder(string first, string second)
         {
-            var paths = new List<string> { @"C:\Test\file.mkv", @"D:\Test\file.mkv" };
+            var paths = new List<string> { first, second };
 
             paths.GetLongestCommonPath().Should().BeEmpty();
         }
