@@ -445,6 +445,25 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
                 .Verify(v => v.PublishEvent(It.IsAny<TrackFileRetaggedEvent>()), Times.Once());
         }
 
+        [TestCase("nin.mp3")]
+        public void write_tags_should_not_update_tags_if_new_tag_is_empty_and_scrub_disabled(string filename)
+        {
+            Mocker.GetMock<IConfigService>()
+                .Setup(x => x.ScrubAudioTags)
+                .Returns(false);
+
+            GivenFileCopy(filename);
+
+            var file = GivenPopulatedTrackfile(0);
+            file.Path = _copiedFile;
+
+            var tagsBefore = Subject.ReadAudioTag(file.Path);
+            Subject.WriteTags(file, false, true);
+            var tagsAfter = Subject.ReadAudioTag(file.Path);
+
+            tagsAfter.Genres.Length.Should().Be(tagsBefore.Genres.Length);
+        }
+
         [Test]
         public void should_write_id3v2_genres_as_ordered_text_on_the_first_write()
         {

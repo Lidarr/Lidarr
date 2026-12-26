@@ -231,6 +231,62 @@ namespace NzbDrone.Core.MediaFiles
             tags.Write(path);
         }
 
+        private static string Coalesce(string oldValue, string newValue)
+        {
+            return string.IsNullOrWhiteSpace(newValue) ? oldValue : newValue;
+        }
+
+        private static string[] Coalesce(string[] oldValue, string[] newValue)
+        {
+            return newValue == null || newValue.Length == 0 ? oldValue : newValue;
+        }
+
+        private static uint Coalesce(uint oldValue, uint newValue)
+        {
+            return newValue == 0 ? oldValue : newValue;
+        }
+
+        private static DateTime? Coalesce(DateTime? oldValue, DateTime? newValue)
+        {
+            return newValue == null || newValue == DateTime.MinValue ? oldValue : newValue;
+        }
+
+        private void CoalesceMissingTags(AudioTag oldTags, AudioTag newTags)
+        {
+            newTags.Title = Coalesce(oldTags.Title, newTags.Title);
+            newTags.Performers = Coalesce(oldTags.Performers, newTags.Performers);
+            newTags.AlbumArtists = Coalesce(oldTags.AlbumArtists, newTags.AlbumArtists);
+            newTags.Track =  Coalesce(oldTags.Track, newTags.Track);
+            newTags.TrackCount = Coalesce(oldTags.TrackCount, newTags.TrackCount);
+            newTags.Album = Coalesce(oldTags.Album, newTags.Album);
+
+            newTags.Disc = Coalesce(oldTags.Disc, newTags.Disc);
+            newTags.DiscCount = Coalesce(oldTags.DiscCount, newTags.DiscCount);
+            newTags.Media = Coalesce(oldTags.Media, newTags.Media);
+
+            newTags.Date = Coalesce(oldTags.Date, newTags.Date);
+            newTags.OriginalReleaseDate = Coalesce(oldTags.OriginalReleaseDate, newTags.OriginalReleaseDate);
+            newTags.Year = Coalesce(oldTags.Year, newTags.Year);
+            newTags.OriginalYear = Coalesce(oldTags.OriginalYear, newTags.OriginalYear);
+
+            newTags.Publisher = Coalesce(oldTags.Publisher, newTags.Publisher);
+            newTags.Genres = Coalesce(oldTags.Genres, newTags.Genres);
+
+            newTags.ImageFile = Coalesce(oldTags.ImageFile, newTags.ImageFile);
+            newTags.ImageSize = newTags.ImageFile == null ? oldTags.ImageSize : newTags.ImageSize;
+
+            newTags.MusicBrainzReleaseCountry = Coalesce(oldTags.MusicBrainzReleaseCountry, newTags.MusicBrainzReleaseCountry);
+            newTags.MusicBrainzReleaseStatus = Coalesce(oldTags.MusicBrainzReleaseStatus, newTags.MusicBrainzReleaseStatus);
+            newTags.MusicBrainzReleaseType = Coalesce(oldTags.MusicBrainzReleaseType, newTags.MusicBrainzReleaseType);
+            newTags.MusicBrainzReleaseId = Coalesce(oldTags.MusicBrainzReleaseId, newTags.MusicBrainzReleaseId);
+            newTags.MusicBrainzArtistId = Coalesce(oldTags.MusicBrainzArtistId, newTags.MusicBrainzArtistId);
+            newTags.MusicBrainzReleaseArtistId = Coalesce(oldTags.MusicBrainzReleaseArtistId, newTags.MusicBrainzReleaseArtistId);
+            newTags.MusicBrainzReleaseGroupId = Coalesce(oldTags.MusicBrainzReleaseGroupId, newTags.MusicBrainzReleaseGroupId);
+            newTags.MusicBrainzTrackId = Coalesce(oldTags.MusicBrainzTrackId, newTags.MusicBrainzTrackId);
+            newTags.MusicBrainzRecordingId = Coalesce(oldTags.MusicBrainzRecordingId, newTags.MusicBrainzRecordingId);
+            newTags.MusicBrainzAlbumComment = Coalesce(oldTags.MusicBrainzAlbumComment, newTags.MusicBrainzAlbumComment);
+        }
+
         public void WriteTags(TrackFile trackfile, bool newDownload, bool force = false)
         {
             if (!force)
@@ -252,10 +308,10 @@ namespace NzbDrone.Core.MediaFiles
             var oldTags = ReadAudioTag(path);
             var newTags = GetTrackMetadata(trackfile);
 
-            // We don't overwrite image when new image is null
-            if (newTags.ImageFile == null && !_configService.ScrubAudioTags)
+            // We don't overwrite tag when new tag is null or empty
+            if (!_configService.ScrubAudioTags)
             {
-                newTags.ImageSize = oldTags.ImageSize;
+                CoalesceMissingTags(oldTags, newTags);
             }
 
             var diff = oldTags.Diff(newTags);
@@ -404,10 +460,10 @@ namespace NzbDrone.Core.MediaFiles
                 var oldTags = ReadAudioTag(f.Path);
                 var newTags = GetTrackMetadata(f);
 
-                // We don't overwrite image when new image is null
-                if (newTags.ImageFile == null && !_configService.ScrubAudioTags)
+                // We don't overwrite tag when new tag is null or empty
+                if (!_configService.ScrubAudioTags)
                 {
-                    newTags.ImageSize = oldTags.ImageSize;
+                    CoalesceMissingTags(oldTags, newTags);
                 }
 
                 var diff = oldTags.Diff(newTags);
