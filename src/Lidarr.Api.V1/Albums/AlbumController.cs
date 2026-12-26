@@ -183,7 +183,7 @@ namespace Lidarr.Api.V1.Albums
         {
             foreach (var album in message.Album.Albums)
             {
-                var resource = album.ToResource();
+                var resource = MapToResource(album, false);
                 resource.Grabbed = true;
 
                 BroadcastResourceChange(ModelAction.Updated, resource);
