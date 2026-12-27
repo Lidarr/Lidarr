@@ -50,6 +50,8 @@ namespace NzbDrone.Core.Parser
         // Any AcoustID track id works to check a user API key, this is the example from the AcoustID API documentation
         private const string _acoustIdValidationTrackId = "9ff43b6a-4f16-427c-93c2-92307ca505e0";
         private const int _fingerprintingTimeout = 10000;
+        private const string MissingUserApiKeyCacheKey = "missing";
+        private const string PendingUserKeyLinkCacheKey = "pending";
         private static readonly TimeSpan UserApiKeyWarningInterval = TimeSpan.FromHours(1);
 
         private readonly Logger _logger;
@@ -58,15 +60,13 @@ namespace NzbDrone.Core.Parser
         private readonly IEventAggregator _eventAggregator;
         private readonly IHttpRequestBuilderFactory _customerRequestBuilder;
         private readonly ICached<AcoustId> _cache;
+        private readonly ICached<bool> _rejectedUserApiKeys;
+        private readonly ICached<bool> _userApiKeyWarnings;
+        private readonly ICached<AcoustIdUserKeyLink> _userKeyLinks;
 
         private readonly string _fpcalcPath;
         private readonly Version _fpcalcVersion;
         private readonly string _fpcalcArgs;
-
-        private DateTime _lastMissingUserApiKeyWarning = DateTime.MinValue;
-        private DateTime _lastRejectedUserApiKeyWarning = DateTime.MinValue;
-        private string _rejectedUserApiKey;
-        private AcoustIdUserKeyLink _pendingUserKeyLink;
 
         public FingerprintingService(Logger logger,
                                      IHttpClient httpClient,
@@ -79,6 +79,9 @@ namespace NzbDrone.Core.Parser
             _configService = configService;
             _eventAggregator = eventAggregator;
             _cache = cacheManager.GetCache<AcoustId>(GetType());
+            _rejectedUserApiKeys = cacheManager.GetCache<bool>(GetType(), "rejectedUserApiKeys");
+            _userApiKeyWarnings = cacheManager.GetCache<bool>(GetType(), "userApiKeyWarnings");
+            _userKeyLinks = cacheManager.GetCache<AcoustIdUserKeyLink>(GetType(), "userKeyLinks");
 
             _customerRequestBuilder = new HttpRequestBuilder(_acoustIdUrl).CreateFactory();
 
@@ -106,7 +109,7 @@ namespace NzbDrone.Core.Parser
         {
             var userApiKey = _configService.AcoustIdUserApiKey?.Trim();
 
-            return userApiKey.IsNotNullOrWhiteSpace() && userApiKey == _rejectedUserApiKey;
+            return userApiKey.IsNotNullOrWhiteSpace() && _rejectedUserApiKeys.Find(userApiKey);
         }
 
         private string GetFpcalcPath()
@@ -394,10 +397,7 @@ namespace NzbDrone.Core.Parser
                     return null;
                 }
 
-                if (userApiKey == _rejectedUserApiKey)
-                {
-                    _rejectedUserApiKey = null;
-                }
+                _rejectedUserApiKeys.Remove(userApiKey);
 
                 return true;
             }
@@ -428,7 +428,7 @@ namespace NzbDrone.Core.Parser
             }
 
             // The key only works once the user approves it, CompleteUserKeyLink returns it then
-            _pendingUserKeyLink = new AcoustIdUserKeyLink
+            var userKeyLink = new AcoustIdUserKeyLink
             {
                 ApiKey = response.User.ApiKey,
                 Code = link.Code,
@@ -436,17 +436,17 @@ namespace NzbDrone.Core.Parser
                 Expires = link.Expires
             };
 
-            return _pendingUserKeyLink;
+            _userKeyLinks.Set(PendingUserKeyLinkCacheKey, userKeyLink, link.Expires.Subtract(DateTime.UtcNow));
+
+            return userKeyLink;
         }
 
         public AcoustIdUserKeyLinkStatus CompleteUserKeyLink()
         {
-            var pending = _pendingUserKeyLink;
+            var pending = _userKeyLinks.Find(PendingUserKeyLinkCacheKey);
 
-            if (pending == null || pending.Expires < DateTime.UtcNow)
+            if (pending == null)
             {
-                _pendingUserKeyLink = null;
-
                 return new AcoustIdUserKeyLinkStatus { State = "expired" };
             }
 
@@ -465,7 +465,7 @@ namespace NzbDrone.Core.Parser
             // Keep a pending link so the user can approve it and try again
             if (status.State != "pending")
             {
-                _pendingUserKeyLink = null;
+                _userKeyLinks.Remove(PendingUserKeyLinkCacheKey);
             }
 
             return status;
@@ -636,8 +636,8 @@ namespace NzbDrone.Core.Parser
                     if (response.Error.Code == AcoustIdErrorCode.InvalidUserApikey)
                     {
                         // Stop making lookups with this key until it's changed
-                        _rejectedUserApiKey = userApiKey;
-                        _lastRejectedUserApiKeyWarning = DateTime.UtcNow;
+                        _rejectedUserApiKeys.Set(userApiKey, true);
+                        _userApiKeyWarnings.Set(userApiKey, true, UserApiKeyWarningInterval);
 
                         _logger.Warn(RejectedUserApiKeyMessage);
 
@@ -664,29 +664,31 @@ namespace NzbDrone.Core.Parser
 
             if (userApiKey.IsNotNullOrWhiteSpace())
             {
-                if (userApiKey != _rejectedUserApiKey)
+                if (!_rejectedUserApiKeys.Find(userApiKey))
                 {
                     return userApiKey;
                 }
 
-                if (DateTime.UtcNow.Subtract(_lastRejectedUserApiKeyWarning) >= UserApiKeyWarningInterval)
-                {
-                    _lastRejectedUserApiKeyWarning = DateTime.UtcNow;
-
-                    _logger.Warn(RejectedUserApiKeyMessage);
-                }
+                WarnOncePerInterval(userApiKey, RejectedUserApiKeyMessage);
 
                 return null;
             }
 
-            if (DateTime.UtcNow.Subtract(_lastMissingUserApiKeyWarning) >= UserApiKeyWarningInterval)
-            {
-                _lastMissingUserApiKeyWarning = DateTime.UtcNow;
-
-                _logger.Warn(MissingUserApiKeyMessage);
-            }
+            WarnOncePerInterval(MissingUserApiKeyCacheKey, MissingUserApiKeyMessage);
 
             return null;
+        }
+
+        private void WarnOncePerInterval(string cacheKey, string message)
+        {
+            if (_userApiKeyWarnings.Find(cacheKey))
+            {
+                return;
+            }
+
+            _userApiKeyWarnings.Set(cacheKey, true, UserApiKeyWarningInterval);
+
+            _logger.Warn(message);
         }
 
         private void ParseResponse(LookupResponse response, List<Tuple<LocalTrack, AcoustId>> toLookup, double threshold)
