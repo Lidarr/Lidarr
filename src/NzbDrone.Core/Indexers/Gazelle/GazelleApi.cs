@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace NzbDrone.Core.Indexers.Gazelle
 {
@@ -81,5 +82,38 @@ namespace NzbDrone.Core.Indexers.Gazelle
         public string Id { get; set; }
         public string Authkey { get; set; }
         public string Passkey { get; set; }
+    }
+
+    public class GazelleBudgetInfo
+    {
+        public decimal? Balance { get; set; }
+        public int? Ttl { get; set; }
+        public decimal? Total { get; set; }
+        public decimal? Overshoot { get; set; }
+    }
+
+    public class GazelleBudgetInfoResponse
+    {
+        public string Status { get; set; }
+        public string Error { get; set; }
+        public GazelleBudgetInfo Info { get; set; }
+    }
+
+    public class GazelleEndpoint
+    {
+        public string Endpoint { get; set; }
+        public List<string> Alias { get; set; }
+        public decimal Cost { get; set; }
+
+        [JsonProperty(PropertyName = "need_token")]
+        public bool NeedToken { get; set; }
+    }
+
+    public class GazelleEndpointCatalogResponse
+    {
+        public string Status { get; set; }
+        public string Error { get; set; }
+        public List<GazelleEndpoint> Response { get; set; }
+        public GazelleBudgetInfo Info { get; set; }
     }
 }

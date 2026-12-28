@@ -23,16 +23,19 @@ namespace NzbDrone.Core.Indexers.Gazelle
         public override TimeSpan RateLimit => TimeSpan.FromSeconds(3);
 
         private readonly ICached<Dictionary<string, string>> _authCookieCache;
+        private readonly IGazelleBudgetService _budgetService;
 
         public Gazelle(IHttpClient httpClient,
                        ICacheManager cacheManager,
                        IIndexerStatusService indexerStatusService,
                        IConfigService configService,
                        IParsingService parsingService,
+                       IGazelleBudgetService budgetService,
                        Logger logger)
             : base(httpClient, indexerStatusService, configService, parsingService, logger)
         {
             _authCookieCache = cacheManager.GetCache<Dictionary<string, string>>(GetType(), "authCookies");
+            _budgetService = budgetService;
         }
 
         public override IIndexerRequestGenerator GetRequestGenerator()
@@ -42,13 +45,31 @@ namespace NzbDrone.Core.Indexers.Gazelle
                 Settings = Settings,
                 HttpClient = _httpClient,
                 Logger = _logger,
-                AuthCookieCache = _authCookieCache
+                AuthCookieCache = _authCookieCache,
+                BudgetService = _budgetService
             };
         }
 
         public override IParseIndexerResponse GetParser()
         {
-            return new GazelleParser(Settings);
+            return new GazelleParser(Settings)
+            {
+                AuthCookieCache = _authCookieCache
+            };
+        }
+
+        protected override async Task<IndexerResponse> FetchIndexerResponse(IndexerRequest request)
+        {
+            if (!Settings.UseApiBudgetPacing)
+            {
+                return await base.FetchIndexerResponse(request);
+            }
+
+            _logger.Debug("Downloading Feed " + request.HttpRequest.ToString(false));
+
+            var response = await _budgetService.ExecuteAsync(request.HttpRequest, Settings.BaseUrl, "browse");
+
+            return new IndexerResponse(request, response);
         }
 
         protected override IList<ReleaseInfo> CleanupReleases(IEnumerable<ReleaseInfo> releases, bool isRecent = false)

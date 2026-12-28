@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using NLog;
@@ -88,6 +89,30 @@ namespace NzbDrone.Core.Test.IndexerTests.GazelleTests
 
             page.Url.Query.Should().NotContain("artistname=");
             page.Url.Query.Should().Contain("groupname=TruANT");
+        }
+
+        [Test]
+        public void should_route_index_through_budget_pacer_when_enabled()
+        {
+            Subject.Settings.UseApiBudgetPacing = true;
+
+            var budgetService = Mocker.GetMock<IGazelleBudgetService>();
+            budgetService
+                .Setup(v => v.ExecuteAsync(It.IsAny<HttpRequest>(), It.IsAny<string>(), It.IsAny<string>()))
+                .Returns((HttpRequest r, string b, string a) => Task.FromResult(new HttpResponse(r, new HttpHeader(), "{ \"status\": \"success\", \"response\": { \"authkey\": \"key\", \"passkey\": \"key\" }  }")));
+
+            Subject.BudgetService = budgetService.Object;
+
+            var results = Subject.GetRecentRequests();
+
+            results.GetAllTiers().Should().HaveCount(1);
+
+            var page = results.GetAllTiers().First().First();
+
+            page.Url.Query.Should().Be("action=browse&searchstr=");
+
+            budgetService.Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>(), Subject.Settings.BaseUrl, "index"), Times.Once);
+            Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Never);
         }
     }
 }

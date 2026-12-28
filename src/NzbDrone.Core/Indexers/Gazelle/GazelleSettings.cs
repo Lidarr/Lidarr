@@ -50,6 +50,9 @@ namespace NzbDrone.Core.Indexers.Gazelle
         [FieldDefinition(7, Type = FieldType.Checkbox, Label = "IndexerSettingsRejectBlocklistedTorrentHashes", HelpText = "IndexerSettingsRejectBlocklistedTorrentHashesHelpText", Advanced = true)]
         public bool RejectBlocklistedTorrentHashesWhileGrabbing { get; set; }
 
+        [FieldDefinition(8, Type = FieldType.Checkbox, Label = "IndexerSettingsUseApiBudgetPacing", HelpText = "IndexerSettingsUseApiBudgetPacingHelpText")]
+        public bool UseApiBudgetPacing { get; set; }
+
         public NzbDroneValidationResult Validate()
         {
             return new NzbDroneValidationResult(Validator.Validate(this));

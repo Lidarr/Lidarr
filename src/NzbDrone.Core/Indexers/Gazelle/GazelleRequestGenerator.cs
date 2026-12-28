@@ -16,6 +16,7 @@ namespace NzbDrone.Core.Indexers.Gazelle
         public GazelleSettings Settings { get; set; }
 
         public ICached<Dictionary<string, string>> AuthCookieCache { get; set; }
+        public IGazelleBudgetService BudgetService { get; set; }
         public IHttpClient HttpClient { get; set; }
         public Logger Logger { get; set; }
 
@@ -86,7 +87,15 @@ namespace NzbDrone.Core.Indexers.Gazelle
                 .Accept(HttpAccept.Json)
                 .Build();
 
-            var indexResponse = await HttpClient.ExecuteAsync(authIndexRequest);
+            HttpResponse indexResponse;
+            if (Settings.UseApiBudgetPacing)
+            {
+                indexResponse = await BudgetService.ExecuteAsync(authIndexRequest, Settings.BaseUrl, "index");
+            }
+            else
+            {
+                indexResponse = await HttpClient.ExecuteAsync(authIndexRequest);
+            }
 
             var result = Json.Deserialize<GazelleAuthResponse>(indexResponse.Content);
 
