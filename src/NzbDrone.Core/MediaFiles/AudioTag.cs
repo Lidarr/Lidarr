@@ -542,6 +542,11 @@ namespace NzbDrone.Core.MediaFiles
                 output.Add("Genres", Tuple.Create(string.Join(" / ", Genres), string.Join(" / ", other.Genres)));
             }
 
+            if (MusicBrainzReleaseType != other.MusicBrainzReleaseType)
+            {
+                output.Add("Release Type", Tuple.Create(MusicBrainzReleaseType, other.MusicBrainzReleaseType));
+            }
+
             if (ImageSize != other.ImageSize)
             {
                 output.Add("Image Size", Tuple.Create(ImageSize.ToString(), other.ImageSize.ToString()));
