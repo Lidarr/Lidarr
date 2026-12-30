@@ -13,6 +13,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
@@ -308,12 +309,16 @@ namespace NzbDrone.Core.Music
             else if (rescanAfterRefresh == RescanAfterRefreshType.Never)
             {
                 _logger.Trace("Skipping rescan. Reason: never rescan after refresh");
-                shouldRescan = false;
+                artists.ForEach(a => _eventAggregator.PublishEvent(new ArtistScanSkippedEvent(a, ArtistScanSkippedReason.NeverRescanAfterRefresh)));
+
+                return;
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual)
             {
                 _logger.Trace("Skipping rescan. Reason: not after automatic refreshes");
-                shouldRescan = false;
+                artists.ForEach(a => _eventAggregator.PublishEvent(new ArtistScanSkippedEvent(a, ArtistScanSkippedReason.RescanAfterManualRefreshOnly)));
+
+                return;
             }
             else if (!infoUpdated && trigger != CommandTrigger.Manual)
             {
