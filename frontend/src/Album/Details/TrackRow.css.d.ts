@@ -6,6 +6,7 @@ interface CssExports {
   'duration': string;
   'indexerFlags': string;
   'monitored': string;
+  'releaseGroup': string;
   'size': string;
   'status': string;
   'title': string;

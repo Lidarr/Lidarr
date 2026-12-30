@@ -64,6 +64,11 @@ export const defaultState = {
       isVisible: false
     },
     {
+      name: 'releaseGroup',
+      label: () => translate('ReleaseGroup'),
+      isVisible: false
+    },
+    {
       name: 'customFormats',
       label: 'Formats',
       isVisible: false
