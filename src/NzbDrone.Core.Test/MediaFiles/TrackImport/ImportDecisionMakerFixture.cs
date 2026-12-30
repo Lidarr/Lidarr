@@ -395,6 +395,19 @@ namespace NzbDrone.Core.Test.MediaFiles.TrackImport
             decisions.First().Rejections.Should().NotBeEmpty();
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_set_scene_source_from_new_download(bool newDownload)
+        {
+            GivenAugmentationSuccess();
+            _idConfig.NewDownload = newDownload;
+
+            Subject.GetImportDecisions(_fileInfos, _idOverrides, null, _idConfig);
+
+            Mocker.GetMock<IAugmentingService>()
+                  .Verify(c => c.Augment(It.Is<LocalTrack>(l => l.SceneSource == newDownload), It.IsAny<bool>()), Times.Once());
+        }
+
         [Test]
         public void should_return_a_decision_when_exception_is_caught()
         {
