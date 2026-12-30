@@ -209,5 +209,71 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
+
+        private void GivenAlbumWithUnknownDuration()
+        {
+            GivenLastAlbum();
+            _parseResultSingle.Albums.Select(c =>
+            {
+                c.AlbumReleases.Value[0].Duration = 0;
+                return c;
+            }).ToList();
+            _parseResultSingle.Artist = _artist;
+            _parseResultSingle.Release.Size = 100.Megabytes();
+        }
+
+        [TestCase(0, null)]
+        [TestCase(null, null)]
+        [TestCase(0, 0)]
+        [TestCase(null, 0)]
+        public void should_return_true_if_album_duration_is_zero_and_quality_has_no_size_limits(double? minSize, double? maxSize)
+        {
+            GivenAlbumWithUnknownDuration();
+            _qualityType.MinSize = minSize;
+            _qualityType.MaxSize = maxSize;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
+        }
+
+        // No duration or track count: assumes 35 minutes, so MP3-192 (150-210 kbps) allows ~38.5-53.8 MiB
+        // 20 tracks, no duration: assumes 20 x 3 = 60 minutes, so MP3-192 allows ~65.9-92.3 MiB
+        [TestCase(0, 30, false)]
+        [TestCase(0, 50, true)]
+        [TestCase(0, 60, false)]
+        [TestCase(20, 50, false)]
+        [TestCase(20, 80, true)]
+        [TestCase(20, 100, false)]
+        public void should_use_default_runtime_if_album_duration_is_zero(int trackCount, int sizeInMegaBytes, bool expectedResult)
+        {
+            GivenAlbumWithUnknownDuration();
+            _parseResultSingle.Albums.First().AlbumReleases.Value[0].TrackCount = trackCount;
+            _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
+            _qualityType.MinSize = 150;
+            _qualityType.MaxSize = 210;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().Be(expectedResult);
+        }
+
+        [Test]
+        public void should_return_false_if_album_duration_is_zero_and_size_is_below_minimum_for_default_runtime()
+        {
+            GivenAlbumWithUnknownDuration();
+            _parseResultSingle.Release.Size = 30.Megabytes();
+            _qualityType.MinSize = 150;
+            _qualityType.MaxSize = null;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_false_if_album_duration_is_zero_and_size_is_above_maximum_for_default_runtime()
+        {
+            GivenAlbumWithUnknownDuration();
+            _parseResultSingle.Release.Size = 60.Megabytes();
+            _qualityType.MinSize = 0;
+            _qualityType.MaxSize = 210;
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
+        }
     }
 }

@@ -2,6 +2,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Music;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
@@ -9,6 +10,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 {
     public class AcceptableSizeSpecification : IDecisionEngineSpecification
     {
+        // Used when MusicBrainz has no duration for an album release yet
+        private const int DefaultTrackRuntimeMilliseconds = 3 * 60 * 1000;
+        private const int DefaultAlbumRuntimeMilliseconds = 35 * 60 * 1000;
+
         private readonly IQualityDefinitionService _qualityDefinitionService;
         private readonly Logger _logger;
 
@@ -35,10 +40,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             var qualityDefinition = _qualityDefinitionService.Get(quality);
 
-            var minReleaseDuration = subject.Albums.Select(a => a.AlbumReleases.Value.Where(r => r.Monitored || a.AnyReleaseOk).Select(r => r.Duration).MinOrDefault()).Sum() / 1000;
-            var maxReleaseDuration = subject.Albums.Select(a => a.AlbumReleases.Value.Where(r => r.Monitored || a.AnyReleaseOk).Select(r => r.Duration).MaxOrDefault()).Sum() / 1000;
+            var minReleaseDuration = subject.Albums.Select(a => a.AlbumReleases.Value.Where(r => r.Monitored || a.AnyReleaseOk).Select(GetReleaseDuration).MinOrDefault()).Sum() / 1000;
+            var maxReleaseDuration = subject.Albums.Select(a => a.AlbumReleases.Value.Where(r => r.Monitored || a.AnyReleaseOk).Select(GetReleaseDuration).MaxOrDefault()).Sum() / 1000;
 
-            if (qualityDefinition.MinSize.HasValue)
+            if (qualityDefinition.MinSize.HasValue && qualityDefinition.MinSize.Value > 0)
             {
                 if (maxReleaseDuration == 0)
                 {
@@ -89,6 +94,23 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             _logger.Debug("Item: {0}, meets size constraints", subject);
             return Decision.Accept();
+        }
+
+        private int GetReleaseDuration(AlbumRelease release)
+        {
+            if (release.Duration > 0)
+            {
+                return release.Duration;
+            }
+
+            if (release.TrackCount > 0)
+            {
+                _logger.Debug("Album release '{0}' has no duration, assuming 3 minutes per track for {1} tracks", release.Title, release.TrackCount);
+                return release.TrackCount * DefaultTrackRuntimeMilliseconds;
+            }
+
+            _logger.Debug("Album release '{0}' has no duration or track count, assuming 35 minutes", release.Title);
+            return DefaultAlbumRuntimeMilliseconds;
         }
     }
 }
