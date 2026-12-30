@@ -6,6 +6,7 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
@@ -15,6 +16,7 @@ using NzbDrone.Core.MediaFiles.TrackImport.Aggregation;
 using NzbDrone.Core.MediaFiles.TrackImport.Identification;
 using NzbDrone.Core.Music;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -410,6 +412,42 @@ namespace NzbDrone.Core.Test.MediaFiles.TrackImport
             Subject.GetImportDecisions(_fileInfos, _idOverrides, null, _idConfig).Should().HaveCount(1);
 
             ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_set_custom_formats_and_score_on_track_decision()
+        {
+            var customFormat = new CustomFormat("Lossless") { Id = 1 };
+
+            _artist.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
+            {
+                new ProfileFormatItem { Format = customFormat, Score = 10 }
+            };
+
+            Mocker.GetMock<IIdentificationService>()
+                .Setup(s => s.Identify(It.IsAny<List<LocalTrack>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
+                .Returns((List<LocalTrack> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
+                {
+                    tracks.ForEach(t => t.Artist = _artist);
+
+                    var ret = new LocalAlbumRelease(tracks);
+                    ret.AlbumRelease = _albumRelease;
+                    return new List<LocalAlbumRelease> { ret };
+                });
+
+            Mocker.GetMock<ICustomFormatCalculationService>()
+                .Setup(s => s.ParseCustomFormat(It.IsAny<LocalTrack>()))
+                .Returns(new List<CustomFormat> { customFormat });
+
+            GivenAugmentationSuccess();
+            GivenSpecifications(_albumpass1);
+            GivenSpecifications(_pass1);
+
+            var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
+
+            result.Single().Approved.Should().BeTrue();
+            result.Single().Item.CustomFormats.Should().ContainSingle().Which.Should().Be(customFormat);
+            result.Single().Item.CustomFormatScore.Should().Be(10);
         }
     }
 }

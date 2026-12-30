@@ -401,6 +401,9 @@ namespace NzbDrone.Core.MediaFiles.TrackImport.Manual
                         Release = release
                     };
 
+                    localTrack.CustomFormats = _formatCalculator.ParseCustomFormat(localTrack);
+                    localTrack.CustomFormatScore = localTrack.Artist.QualityProfile?.Value.CalculateCustomFormatScore(localTrack.CustomFormats) ?? 0;
+
                     var importDecision = new ImportDecision<LocalTrack>(localTrack);
                     if (_rootFolderService.GetBestRootFolder(artist.Path) == null)
                     {

@@ -245,6 +245,7 @@ namespace NzbDrone.Core.History
                 history.Data.Add("ReleaseGroup", message.TrackInfo.ReleaseGroup);
                 history.Data.Add("Size", message.TrackInfo.Size.ToString());
                 history.Data.Add("IndexerFlags", message.ImportedTrack.IndexerFlags.ToString());
+                history.Data.Add("CustomFormatScore", message.TrackInfo.CustomFormatScore.ToString());
 
                 _historyRepository.Insert(history);
             }
