@@ -34,7 +34,6 @@ namespace Lidarr.Api.V1.AcoustId
                 _ => new { }
             };
 
-            // Serialized the same way as the provider actions
             return Content(data.ToJson(), "application/json");
         }
 
