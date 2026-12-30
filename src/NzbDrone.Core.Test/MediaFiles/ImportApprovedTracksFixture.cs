@@ -5,12 +5,15 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.MediaFiles.TrackImport;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Music;
 using NzbDrone.Core.Parser.Model;
@@ -136,6 +139,29 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IUpgradeMediaFiles>()
                   .Verify(v => v.UpgradeTrackFile(It.IsAny<TrackFile>(), _approvedDecisions.First().Item, false),
                           Times.Once());
+        }
+
+        [Test]
+        public void should_rescan_artist_if_destination_already_exists()
+        {
+            Mocker.GetMock<IUpgradeMediaFiles>()
+                  .Setup(s => s.UpgradeTrackFile(It.IsAny<TrackFile>(), It.IsAny<LocalTrack>(), It.IsAny<bool>()))
+                  .Throws(new DestinationAlreadyExistsException("File already exists"));
+
+            var localTrack = _approvedDecisions.First().Item;
+
+            var result = Subject.Import(new List<ImportDecision<LocalTrack>> { _approvedDecisions.First() }, true);
+
+            result.Should().ContainSingle(r => r.Result == ImportResultType.Skipped);
+
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(v => v.Push(It.Is<RescanFoldersCommand>(c => c.Folders.Single() == localTrack.Artist.Path &&
+                                                                       c.ArtistIds.Single() == localTrack.Artist.Id),
+                                      It.IsAny<CommandPriority>(),
+                                      It.IsAny<CommandTrigger>()),
+                          Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

@@ -10,6 +10,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Extras;
 using NzbDrone.Core.History;
+using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
@@ -290,6 +291,8 @@ namespace NzbDrone.Core.MediaFiles.TrackImport
                 {
                     _logger.Warn(e, "Couldn't import track " + localTrack);
                     importResults.Add(new ImportResult(importDecision, "Failed to import track, Destination already exists."));
+
+                    _commandQueueManager.Push(new RescanFoldersCommand(new List<string> { localTrack.Artist.Path }, FilterFilesType.Matched, false, new List<int> { localTrack.Artist.Id }));
                 }
                 catch (UnauthorizedAccessException e)
                 {
