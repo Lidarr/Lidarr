@@ -15,6 +15,10 @@ namespace NzbDrone.Core.Parser
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Parser));
 
+        // Substitutions applied to a release title before it is parsed, to rewrite unusual naming into a form the
+        // album title regexes below can parse. Sonarr's rules are all for TV/anime episode numbering, so none apply here.
+        private static readonly RegexReplace[] PreSubstitutionRegex = Array.Empty<RegexReplace>();
+
         private static readonly Regex[] ReportMusicTitleRegex = new[]
         {
             // Track with artist (01 - artist - trackName)
@@ -356,6 +360,8 @@ namespace NzbDrone.Core.Parser
 
                 var releaseTitle = RemoveFileExtension(title);
 
+                releaseTitle = ApplyPreSubstitutions(releaseTitle);
+
                 var simpleTitle = SimpleTitleRegex.Replace(releaseTitle);
 
                 simpleTitle = WebsitePrefixRegex.Replace(simpleTitle);
@@ -430,6 +436,8 @@ namespace NzbDrone.Core.Parser
                 Logger.Debug("Parsing string '{0}'", title);
 
                 var releaseTitle = RemoveFileExtension(title);
+
+                releaseTitle = ApplyPreSubstitutions(releaseTitle);
 
                 var simpleTitle = SimpleTitleRegex.Replace(releaseTitle);
 
@@ -791,6 +799,20 @@ namespace NzbDrone.Core.Parser
             }
 
             return (year, YearMatchConfidence.Medium);
+        }
+
+        private static string ApplyPreSubstitutions(string releaseTitle)
+        {
+            foreach (var replace in PreSubstitutionRegex)
+            {
+                if (replace.TryReplace(ref releaseTitle))
+                {
+                    Logger.Trace($"Replace regex: {replace}");
+                    Logger.Debug("Substituted with " + releaseTitle);
+                }
+            }
+
+            return releaseTitle;
         }
 
         private static bool ValidateBeforeParsing(string title)
