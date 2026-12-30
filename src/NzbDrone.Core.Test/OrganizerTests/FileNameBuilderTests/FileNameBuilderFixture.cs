@@ -13,6 +13,7 @@ using NzbDrone.Core.Music;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -555,7 +556,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void use_path_when_sceneName_and_relative_path_are_null()
         {
             _namingConfig.RenameTracks = false;
-            _trackFile.Path = @"C:\Test\Unsorted\Artist - 01 - Test";
+            _trackFile.Path = @"C:\Test\Unsorted\Artist - 01 - Test".AsOsAgnostic();
             _trackFile.SceneName = null;
 
             Subject.BuildTrackFileName(new List<Track> { _track1 }, _artist, _album, _trackFile)
