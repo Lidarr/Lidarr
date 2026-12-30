@@ -11,9 +11,12 @@ interface CssExports {
   'event': string;
   'eventWrapper': string;
   'missing': string;
+  'overlay': string;
   'partial': string;
   'seasonEpisodeNumber': string;
+  'statusIcon': string;
   'time': string;
+  'underlay': string;
   'unmonitored': string;
   'unreleased': string;
 }

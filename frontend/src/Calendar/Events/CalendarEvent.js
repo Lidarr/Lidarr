@@ -67,16 +67,19 @@ class CalendarEvent extends Component {
     const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfTracks);
 
     return (
-      <div>
+      <div
+        className={classNames(
+          styles.event,
+          styles[statusStyle],
+          colorImpairedMode && 'colorImpaired'
+        )}
+      >
         <Link
-          className={classNames(
-            styles.event,
-            styles[statusStyle],
-            colorImpairedMode && 'colorImpaired'
-          )}
-          component="div"
+          className={styles.underlay}
           onPress={this.onPress}
-        >
+        />
+
+        <div className={styles.overlay}>
           <div className={styles.info}>
             <div className={styles.artistName}>
               <Link to={`/artist/${artist.foreignArtistId}`}>
@@ -110,7 +113,7 @@ class CalendarEvent extends Component {
               </Link>
             </div>
           </div>
-        </Link>
+        </div>
       </div>
     );
   }
