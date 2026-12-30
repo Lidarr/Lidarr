@@ -24,7 +24,6 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            // Lookups aren't made when fingerprinting is disabled, so no key is needed
             if (_configService.AllowFingerprinting == AllowFingerprinting.Never)
             {
                 return new HealthCheck(GetType());

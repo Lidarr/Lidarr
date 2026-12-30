@@ -66,7 +66,6 @@ namespace NzbDrone.Core.Test.ParserTests
                 .Returns(userApiKey);
         }
 
-        // Responses were recorded before the user API key was required, so add it after the client key
         private static string WithUserApiKey(string request)
         {
             return request.Replace("client=QANd68ji1L&", $"client=QANd68ji1L&user={UserApiKey}&");
@@ -305,7 +304,6 @@ namespace NzbDrone.Core.Test.ParserTests
             status.State.Should().Be("pending");
             status.ApiKey.Should().BeNull();
 
-            // Still pending, so it can be completed after approving
             GivenUserKeyLinkState("approved");
 
             Subject.CompleteUserKeyLink().ApiKey.Should().Be("UzBdV3X80J");

@@ -47,7 +47,6 @@ namespace NzbDrone.Core.Parser
         private const string _acoustIdLinkStatusUrl = "https://api.acoustid.org/v2/user/link_status";
         private const string _acoustIdApiKey = "QANd68ji1L";
 
-        // Any AcoustID track id works to check a user API key, this is the example from the AcoustID API documentation
         private const string _acoustIdValidationTrackId = "9ff43b6a-4f16-427c-93c2-92307ca505e0";
         private const int _fingerprintingTimeout = 10000;
         private const string MissingUserApiKeyCacheKey = "missing";
@@ -360,7 +359,6 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        // Returns false if AcoustID rejects the key, or null if it couldn't be checked
         public bool? ValidateUserApiKey(string userApiKey)
         {
             userApiKey = userApiKey?.Trim();
@@ -427,7 +425,6 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            // The key only works once the user approves it, CompleteUserKeyLink returns it then
             var userKeyLink = new AcoustIdUserKeyLink
             {
                 ApiKey = response.User.ApiKey,
@@ -462,7 +459,6 @@ namespace NzbDrone.Core.Parser
                 status.ApiKey = pending.ApiKey;
             }
 
-            // Keep a pending link so the user can approve it and try again
             if (status.State != "pending")
             {
                 _userKeyLinks.Remove(PendingUserKeyLinkCacheKey);
@@ -503,7 +499,6 @@ namespace NzbDrone.Core.Parser
             httpRequest.SuppressHttpError = true;
             httpRequest.RequestTimeout = TimeSpan.FromSeconds(10);
 
-            // The header keeps the user key out of URLs and logs
             if (userApiKey.IsNotNullOrWhiteSpace())
             {
                 httpRequest.Headers.Add("Acoustid-User-Key", userApiKey);
@@ -543,7 +538,6 @@ namespace NzbDrone.Core.Parser
                 return;
             }
 
-            // Check the key before fingerprinting so no time is spent on files that can't be looked up
             var userApiKey = GetUserApiKey();
 
             if (userApiKey == null)
@@ -635,13 +629,11 @@ namespace NzbDrone.Core.Parser
 
                     if (response.Error.Code == AcoustIdErrorCode.InvalidUserApikey)
                     {
-                        // Stop making lookups with this key until it's changed
                         _rejectedUserApiKeys.Set(userApiKey, true);
                         _userApiKeyWarnings.Set(userApiKey, true, UserApiKeyWarningInterval);
 
                         _logger.Warn(RejectedUserApiKeyMessage);
 
-                        // Let the health check show it on System > Status straight away
                         _eventAggregator.PublishEvent(new AcoustIdUserApiKeyRejectedEvent());
                     }
 

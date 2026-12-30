@@ -9,8 +9,6 @@ using NzbDrone.Core.Parser;
 
 namespace Lidarr.Api.V1.AcoustId
 {
-    // Links an AcoustID user key to Lidarr through the same startOAuth/getOAuthToken actions
-    // the OAuth input uses for providers, see https://acoustid.org/webservice#request_link
     [V1ApiController("acoustid")]
     public class AcoustIdController : Controller
     {
@@ -42,7 +40,6 @@ namespace Lidarr.Api.V1.AcoustId
 
         private object StartOAuth(string callbackUrl)
         {
-            // AcoustID sends the user back to the callback page (oauth.html), which closes the window
             var link = _fingerprintingService.RequestUserKeyLink(callbackUrl);
 
             if (link == null)
@@ -75,7 +72,6 @@ namespace Lidarr.Api.V1.AcoustId
                 throw Failure("AcoustIdConnectEnded");
             }
 
-            // The OAuth input sets each returned value on the form, the key is saved with the settings
             return new
             {
                 AcoustIdUserApiKey = status.ApiKey

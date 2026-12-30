@@ -1,7 +1,6 @@
 using FluentValidation;
 using Lidarr.Http;
 using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
@@ -46,8 +45,6 @@ namespace Lidarr.Api.V1.Config
             SharedValidator.RuleFor(c => c.ScriptImportPath).IsValidPath().When(c => c.UseScriptImport);
             SharedValidator.RuleFor(c => c.MinimumFreeSpaceWhenImporting).GreaterThanOrEqualTo(100);
 
-            // Only check the key with AcoustID when it's changed, or re-saved after being rejected so saving works as a retry.
-            // Keys that can't be checked right now are allowed.
             SharedValidator.RuleFor(c => c.AcoustIdUserApiKey)
                            .Must(k => _fingerprintingService.ValidateUserApiKey(k) != false)
                            .When(c => c.AllowFingerprinting != AllowFingerprinting.Never &&

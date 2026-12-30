@@ -16,7 +16,6 @@ namespace NzbDrone.Core.Parser
         public string State { get; set; }
         public DateTime? Expires { get; set; }
 
-        // Set once the link is approved
         public string ApiKey { get; set; }
     }
 }
