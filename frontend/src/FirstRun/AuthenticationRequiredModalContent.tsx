@@ -184,7 +184,7 @@ export default function AuthenticationRequiredModalContent() {
                 name="allowedHosts"
                 helpText={translate('AllowedHostsHelpText')}
                 helpTextWarning={translate('RestartRequiredHelpTextWarning')}
-                helpLink="https://wiki.servarr.com/lidarrs/settings#host"
+                helpLink="https://wiki.servarr.com/lidarr/settings#host"
                 onChange={onInputChange}
                 {...allowedHosts}
               />
