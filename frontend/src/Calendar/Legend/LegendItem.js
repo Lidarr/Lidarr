@@ -9,7 +9,9 @@ function LegendItem(props) {
     name,
     status,
     tooltip,
-    colorImpairedMode
+    colorImpairedMode,
+    isAgendaView,
+    fullColorEvents
   } = props;
 
   return (
@@ -17,7 +19,8 @@ function LegendItem(props) {
       className={classNames(
         styles.legendItem,
         styles[status],
-        colorImpairedMode && 'colorImpaired'
+        colorImpairedMode && 'colorImpaired',
+        fullColorEvents && !isAgendaView && 'fullColor'
       )}
       title={tooltip}
     >
@@ -30,7 +33,9 @@ LegendItem.propTypes = {
   name: PropTypes.string,
   status: PropTypes.string.isRequired,
   tooltip: PropTypes.string.isRequired,
-  colorImpairedMode: PropTypes.bool.isRequired
+  colorImpairedMode: PropTypes.bool.isRequired,
+  isAgendaView: PropTypes.bool.isRequired,
+  fullColorEvents: PropTypes.bool.isRequired
 };
 
 export default LegendItem;

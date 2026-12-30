@@ -94,6 +94,7 @@ class CalendarOptionsModalContent extends Component {
     const {
       collapseMultipleAlbums,
       showCutoffUnmetIcon,
+      fullColorEvents,
       onModalClose
     } = this.props;
 
@@ -137,6 +138,20 @@ class CalendarOptionsModalContent extends Component {
                   name="showCutoffUnmetIcon"
                   value={showCutoffUnmetIcon}
                   helpText={translate('ShowCutoffUnmetIconHelpText')}
+                  onChange={this.onOptionInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>
+                  {translate('FullColorEvents')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.CHECK}
+                  name="fullColorEvents"
+                  value={fullColorEvents}
+                  helpText={translate('FullColorEventsHelpText')}
                   onChange={this.onOptionInputChange}
                 />
               </FormGroup>
@@ -217,6 +232,7 @@ class CalendarOptionsModalContent extends Component {
 CalendarOptionsModalContent.propTypes = {
   collapseMultipleAlbums: PropTypes.bool.isRequired,
   showCutoffUnmetIcon: PropTypes.bool.isRequired,
+  fullColorEvents: PropTypes.bool.isRequired,
   firstDayOfWeek: PropTypes.number.isRequired,
   calendarWeekColumnHeader: PropTypes.string.isRequired,
   timeFormat: PropTypes.string.isRequired,
