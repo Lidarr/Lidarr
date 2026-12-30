@@ -55,20 +55,31 @@ namespace NzbDrone.Core.History
 
         public List<EntityHistory> GetByArtist(int artistId, EntityHistoryEventType? eventType)
         {
-            var builder = Builder().Where<EntityHistory>(h => h.ArtistId == artistId);
+            var builder = Builder()
+                .LeftJoin<EntityHistory, Album>((h, a) => h.AlbumId == a.Id)
+                .LeftJoin<EntityHistory, Track>((h, t) => h.TrackId == t.Id)
+                .Where<EntityHistory>(h => h.ArtistId == artistId);
 
             if (eventType.HasValue)
             {
                 builder.Where<EntityHistory>(h => h.EventType == eventType);
             }
 
-            return Query(builder).OrderByDescending(h => h.Date).ToList();
+            return _database.QueryJoined<EntityHistory, Album, Track>(
+                builder,
+                (history, album, track) =>
+                {
+                    history.Album = album;
+                    history.Track = track;
+                    return history;
+                }).OrderByDescending(h => h.Date).ToList();
         }
 
         public List<EntityHistory> GetByAlbum(int albumId, EntityHistoryEventType? eventType)
         {
             var builder = Builder()
                 .Join<EntityHistory, Album>((h, a) => h.AlbumId == a.Id)
+                .LeftJoin<EntityHistory, Track>((h, t) => h.TrackId == t.Id)
                 .Where<EntityHistory>(h => h.AlbumId == albumId);
 
             if (eventType.HasValue)
@@ -76,11 +87,12 @@ namespace NzbDrone.Core.History
                 builder.Where<EntityHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EntityHistory, Album>(
+            return _database.QueryJoined<EntityHistory, Album, Track>(
                 builder,
-                (history, album) =>
+                (history, album, track) =>
                 {
                     history.Album = album;
+                    history.Track = track;
                     return history;
                 }).OrderByDescending(h => h.Date).ToList();
         }
