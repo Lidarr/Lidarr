@@ -370,6 +370,19 @@ namespace NzbDrone.Core.Parser
 
                 var match = releaseRegex.Matches(simpleTitle);
 
+                if (match.Count == 0)
+                {
+                    // Release names often write "&" as "and" or drop it, and drop or replace punctuation such as ":" and "-",
+                    // e.g. "Angels & Airwaves" - "LOVE: Part Two" released as "Angels.and.Airwaves-LOVE.Part.Two.2011.FLAC".
+                    // Retry with a pattern built from the words of the names only.
+                    var looseRegex = GetLooseSearchCriteriaRegex(artistName, album);
+
+                    if (looseRegex != null)
+                    {
+                        match = looseRegex.Matches(simpleTitle);
+                    }
+                }
+
                 if (match.Count != 0)
                 {
                     try
@@ -416,6 +429,48 @@ namespace NzbDrone.Core.Parser
 
             Logger.Debug("Unable to parse {0}", title);
             return null;
+        }
+
+        private static readonly Regex LooseNameWordRegex = new Regex(@"[^\W_]+", RegexOptions.Compiled);
+
+        private static Regex GetLooseSearchCriteriaRegex(string artistName, List<Album> albums)
+        {
+            var artistPattern = GetLooseNamePattern(artistName);
+            var albumPatterns = albums.Select(a => GetLooseNamePattern(a.Title)).Where(p => p != null).ToList();
+
+            if (artistPattern == null || !albumPatterns.Any())
+            {
+                return null;
+            }
+
+            // The album must start at a word boundary and be followed by a year, a format tag, "-", "[", "(" or the end,
+            // so album "LOVE" does not match "LOVE.Part.Two.2011" or "Love.Album.Parts.One.Two"
+            return new Regex(@"^(\W*|\b)(?<artist>" + artistPattern + @")(\W*|\b).*?(?<![^\W_])(?<album>" + string.Join("|", albumPatterns) + @")" +
+                             @"(?=[\W_]+(?:(?:19|20)\d{2}|FLAC|MP3|AAC|ALAC|WEB(?:FLAC)?|CD|Vinyl|\d{2}bit)\b|[\W_]*[-\[(]|[\W_]*$)",
+                             RegexOptions.IgnoreCase);
+        }
+
+        private static string GetLooseNamePattern(string name)
+        {
+            if (name.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            var words = LooseNameWordRegex.Matches(name.RemoveAccent())
+                .Cast<Match>()
+                .Select(m => m.Value)
+                .ToList();
+
+            // "&" is not a word, so also drop a joining "and": both spellings then match "&", "and" or nothing
+            words = words.Where((w, i) => i == 0 || i == words.Count - 1 || !w.Equals("and", StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!words.Any())
+            {
+                return null;
+            }
+
+            return string.Join(@"[\W_]+(?:and[\W_]+)?", words.Select(Regex.Escape));
         }
 
         public static ParsedAlbumInfo ParseAlbumTitle(string title)
