@@ -444,11 +444,10 @@ class MediaManagement extends Component {
                         <FormInputGroup
                           type={inputTypes.OAUTH}
                           name="acoustIdConnect"
-                          label={translate('Connect')}
+                          label={translate('AcoustIdConnect')}
                           provider="acoustid"
                           providerData={{}}
                           section="settings.mediaManagement"
-                          helpText={translate('AcoustIdConnectHelpText')}
                           onChange={onInputChange}
                         />
                       </FormGroup>

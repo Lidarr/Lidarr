@@ -51,7 +51,6 @@ namespace Lidarr.Api.V1.Config
             SharedValidator.RuleFor(c => c.AcoustIdUserApiKey)
                            .Must(k => _fingerprintingService.ValidateUserApiKey(k) != false)
                            .When(c => c.AllowFingerprinting != AllowFingerprinting.Never &&
-                                      c.AcoustIdUserApiKey.IsNotNullOrWhiteSpace() &&
                                       (c.AcoustIdUserApiKey.Trim() != _configService.AcoustIdUserApiKey?.Trim() || _fingerprintingService.IsUserApiKeyRejected()))
                            .WithMessage(_ => _localizationService.GetLocalizedString("AcoustIdUserApiKeyInvalid"));
         }
