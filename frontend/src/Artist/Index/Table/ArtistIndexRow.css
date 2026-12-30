@@ -110,6 +110,12 @@
   flex: 0 0 120px;
 }
 
+.releaseGroups {
+  composes: cell;
+
+  flex: 0 0 200px;
+}
+
 .ratings {
   composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
 

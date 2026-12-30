@@ -11,6 +11,7 @@ namespace NzbDrone.Core.ArtistStats
         public int TrackCount { get; set; }
         public int TotalTrackCount { get; set; }
         public long SizeOnDisk { get; set; }
+        public List<string> ReleaseGroups { get; set; }
         public List<AlbumStatistics> AlbumStatistics { get; set; }
     }
 }

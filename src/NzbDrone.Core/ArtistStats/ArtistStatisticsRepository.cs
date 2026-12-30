@@ -48,6 +48,7 @@ namespace NzbDrone.Core.ArtistStats
                 var file = filesResult.SingleOrDefault(f => f.ArtistId == e.ArtistId & f.AlbumId == e.AlbumId);
 
                 e.SizeOnDisk = file?.SizeOnDisk ?? 0;
+                e.ReleaseGroupsString = file?.ReleaseGroupsString;
             });
 
             return tracksResult;
@@ -88,10 +89,24 @@ namespace NzbDrone.Core.ArtistStats
 
         private SqlBuilder TrackFilesBuilder()
         {
+            if (_database.DatabaseType == DatabaseType.SQLite)
+            {
+                return new SqlBuilder(_database.DatabaseType)
+                    .Select(@"""Artists"".""Id"" AS ""ArtistId"",
+                            ""AlbumId"",
+                            SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
+                            GROUP_CONCAT(""TrackFiles"".""ReleaseGroup"", '|') AS ReleaseGroupsString")
+                    .Join<TrackFile, Album>((t, a) => t.AlbumId == a.Id)
+                    .Join<Album, Artist>((album, artist) => album.ArtistMetadataId == artist.ArtistMetadataId)
+                    .GroupBy<Artist>(x => x.Id)
+                    .GroupBy<TrackFile>(x => x.AlbumId);
+            }
+
             return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""Artists"".""Id"" AS ""ArtistId"",
                         ""AlbumId"",
-                        SUM(COALESCE(""Size"", 0)) AS SizeOnDisk")
+                        SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
+                        string_agg(DISTINCT ""TrackFiles"".""ReleaseGroup"", '|') AS ReleaseGroupsString")
                 .Join<TrackFile, Album>((t, a) => t.AlbumId == a.Id)
                 .Join<Album, Artist>((album, artist) => album.ArtistMetadataId == artist.ArtistMetadataId)
                 .GroupBy<Artist>(x => x.Id)

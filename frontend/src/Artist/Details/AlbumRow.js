@@ -94,7 +94,8 @@ class AlbumRow extends Component {
       trackCount = 0,
       trackFileCount = 0,
       totalTrackCount = 0,
-      sizeOnDisk = 0
+      sizeOnDisk = 0,
+      releaseGroups = []
     } = statistics;
 
     return (
@@ -208,6 +209,23 @@ class AlbumRow extends Component {
                   className={styles.size}
                 >
                   {!!sizeOnDisk && formatBytes(sizeOnDisk)}
+                </TableRowCell>
+              );
+            }
+
+            if (name === 'releaseGroups') {
+              const joinedReleaseGroups = releaseGroups.join(', ');
+              const truncatedReleaseGroups =
+                releaseGroups.length > 3 ?
+                  `${releaseGroups.slice(0, 3).join(', ')}...` :
+                  joinedReleaseGroups;
+
+              return (
+                <TableRowCell
+                  key={name}
+                  className={styles.releaseGroups}
+                >
+                  <span title={joinedReleaseGroups}>{truncatedReleaseGroups}</span>
                 </TableRowCell>
               );
             }

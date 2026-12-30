@@ -7,6 +7,7 @@ export interface Statistics {
   percentOfTracks: number;
   sizeOnDisk: number;
   totalTrackCount: number;
+  releaseGroups: string[];
 }
 
 interface Album extends ModelBase {

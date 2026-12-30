@@ -146,5 +146,41 @@ namespace NzbDrone.Core.Test.ArtistStatsTests
             stats.Should().HaveCount(1);
             stats.First().SizeOnDisk.Should().Be(_trackFile.Size);
         }
+
+        [Test]
+        public void should_have_no_release_groups_when_no_track_file()
+        {
+            GivenTrack();
+
+            var stats = Subject.ArtistStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().ReleaseGroups.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_have_distinct_sorted_release_groups_from_track_files()
+        {
+            GivenTrackWithFile();
+            GivenTrack();
+
+            _trackFile.ReleaseGroup = "GroupB";
+            GivenTrackFile();
+
+            foreach (var releaseGroup in new[] { "GroupA", "GroupB", null })
+            {
+                var trackFile = _trackFile.JsonClone();
+                trackFile.Id = 0;
+                trackFile.Path = _trackFile.Path + "." + (releaseGroup ?? "none");
+                trackFile.ReleaseGroup = releaseGroup;
+
+                Db.Insert(trackFile);
+            }
+
+            var stats = Subject.ArtistStatistics();
+
+            stats.Should().HaveCount(1);
+            stats.First().ReleaseGroups.Should().Equal("GroupA", "GroupB");
+        }
     }
 }

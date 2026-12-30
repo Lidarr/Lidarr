@@ -1002,6 +1002,7 @@
   "Release": " Release",
   "ReleaseDate": "Release Date",
   "ReleaseGroup": "Release Group",
+  "ReleaseGroups": "Release Groups",
   "ReleaseProfile": "Release Profile",
   "ReleaseProfileTagArtistHelpText": "Release profiles will apply to artists with at least one matching tag. Leave blank to apply to all artists",
   "ReleaseProfiles": "Release Profiles",

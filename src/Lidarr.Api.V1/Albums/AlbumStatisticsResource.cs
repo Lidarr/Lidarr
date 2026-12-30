@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NzbDrone.Core.ArtistStats;
 
 namespace Lidarr.Api.V1.Albums
@@ -8,6 +9,7 @@ namespace Lidarr.Api.V1.Albums
         public int TrackCount { get; set; }
         public int TotalTrackCount { get; set; }
         public long SizeOnDisk { get; set; }
+        public List<string> ReleaseGroups { get; set; }
 
         public decimal PercentOfTracks
         {
@@ -37,7 +39,8 @@ namespace Lidarr.Api.V1.Albums
                 TrackFileCount = model.TrackFileCount,
                 TrackCount = model.TrackCount,
                 TotalTrackCount = model.TotalTrackCount,
-                SizeOnDisk = model.SizeOnDisk
+                SizeOnDisk = model.SizeOnDisk,
+                ReleaseGroups = model.ReleaseGroups
             };
         }
     }
