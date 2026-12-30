@@ -8,6 +8,21 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class NormalizeTitleFixture : CoreTest
     {
+        [TestCase("The Beatles", "beatles")]
+        [TestCase("The The", "the")]
+        [TestCase("A Tribe Called Quest", "tribe called quest")]
+        [TestCase("An Horse", "horse")]
+        [TestCase("A", "a")]
+        [TestCase("Of Monsters and Men", "of monsters and men")]
+        [TestCase("And You Will Know Us by the Trail of Dead", "and you will know us by the trail of dead")]
+        [TestCase("R.E.M.", "rem")]
+        [TestCase("AC/DC", "acdc")]
+        [TestCase("Guns N' Roses", "guns n roses")]
+        public void should_normalize_title_for_sort_name(string title, string expected)
+        {
+            Parser.Parser.NormalizeTitle(title).Should().Be(expected);
+        }
+
         [TestCase("Conan", "conan")]
         [TestCase("Castle (2009)", "castle2009")]
         [TestCase("Parenthood.2010", "parenthood2010")]
