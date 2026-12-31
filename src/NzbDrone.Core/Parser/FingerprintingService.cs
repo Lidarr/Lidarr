@@ -39,9 +39,6 @@ namespace NzbDrone.Core.Parser
 
     public class FingerprintingService : IFingerprintingService
     {
-        private const string MissingUserApiKeyMessage = "AcoustID API key not set. Skipping fingerprinting";
-        private const string RejectedUserApiKeyMessage = "AcoustID rejected the user API key. Fingerprinting is disabled.";
-
         private const string _acoustIdUrl = "https://api.acoustid.org/v2/lookup";
         private const string _acoustIdRequestLinkUrl = "https://api.acoustid.org/v2/user/request_link";
         private const string _acoustIdLinkStatusUrl = "https://api.acoustid.org/v2/user/link_status";
@@ -628,7 +625,7 @@ namespace NzbDrone.Core.Parser
                     {
                         _rejectedUserApiKeys.Set(userApiKey, true);
 
-                        _logger.Warn(RejectedUserApiKeyMessage);
+                        _logger.Warn("AcoustID rejected the user API key. Fingerprinting is disabled.");
 
                         _eventAggregator.PublishEvent(new AcoustIdUserApiKeyRejectedEvent());
                     }
