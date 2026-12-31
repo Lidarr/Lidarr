@@ -51,7 +51,6 @@ namespace NzbDrone.Core.Parser
         private const int _fingerprintingTimeout = 10000;
         private const string MissingUserApiKeyCacheKey = "missing";
         private const string PendingUserKeyLinkCacheKey = "pending";
-        private static readonly TimeSpan UserApiKeyWarningInterval = TimeSpan.FromHours(1);
 
         private readonly Logger _logger;
         private readonly IHttpClient _httpClient;
@@ -60,7 +59,6 @@ namespace NzbDrone.Core.Parser
         private readonly IHttpRequestBuilderFactory _customerRequestBuilder;
         private readonly ICached<AcoustId> _cache;
         private readonly ICached<bool> _rejectedUserApiKeys;
-        private readonly ICached<bool> _userApiKeyWarnings;
         private readonly ICached<AcoustIdUserKeyLink> _userKeyLinks;
 
         private readonly string _fpcalcPath;
@@ -79,7 +77,6 @@ namespace NzbDrone.Core.Parser
             _eventAggregator = eventAggregator;
             _cache = cacheManager.GetCache<AcoustId>(GetType());
             _rejectedUserApiKeys = cacheManager.GetCache<bool>(GetType(), "rejectedUserApiKeys");
-            _userApiKeyWarnings = cacheManager.GetCache<bool>(GetType(), "userApiKeyWarnings");
             _userKeyLinks = cacheManager.GetCache<AcoustIdUserKeyLink>(GetType(), "userKeyLinks");
 
             _customerRequestBuilder = new HttpRequestBuilder(_acoustIdUrl).CreateFactory();
@@ -630,7 +627,6 @@ namespace NzbDrone.Core.Parser
                     if (response.Error.Code == AcoustIdErrorCode.InvalidUserApikey)
                     {
                         _rejectedUserApiKeys.Set(userApiKey, true);
-                        _userApiKeyWarnings.Set(userApiKey, true, UserApiKeyWarningInterval);
 
                         _logger.Warn(RejectedUserApiKeyMessage);
 
@@ -661,26 +657,14 @@ namespace NzbDrone.Core.Parser
                     return userApiKey;
                 }
 
-                WarnOncePerInterval(userApiKey, RejectedUserApiKeyMessage);
+                _logger.Warn("AcoustID rejected the user API key. Fingerprinting is disabled.");
 
                 return null;
             }
 
-            WarnOncePerInterval(MissingUserApiKeyCacheKey, MissingUserApiKeyMessage);
+            _logger.Debug("AcoustID API key not set. Skipping fingerprinting");
 
             return null;
-        }
-
-        private void WarnOncePerInterval(string cacheKey, string message)
-        {
-            if (_userApiKeyWarnings.Find(cacheKey))
-            {
-                return;
-            }
-
-            _userApiKeyWarnings.Set(cacheKey, true, UserApiKeyWarningInterval);
-
-            _logger.Warn(message);
         }
 
         private void ParseResponse(LookupResponse response, List<Tuple<LocalTrack, AcoustId>> toLookup, double threshold)

@@ -90,19 +90,6 @@ namespace NzbDrone.Core.Test.ParserTests
 
             Mocker.GetMock<IHttpClient>()
                 .Verify(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()), Times.Never());
-
-            ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [Test]
-        public void should_only_warn_once_for_repeated_lookups_without_user_api_key()
-        {
-            GivenUserApiKey(null);
-
-            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
-            Subject.Lookup(new List<LocalTrack> { GivenLocalTrack() }, 0.5);
-
-            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
@@ -152,7 +139,7 @@ namespace NzbDrone.Core.Test.ParserTests
             Mocker.GetMock<IHttpClient>()
                 .Verify(x => x.Post<LookupResponse>(It.IsAny<HttpRequest>()), Times.Once());
 
-            ExceptionVerification.ExpectedWarns(1);
+            ExceptionVerification.ExpectedWarns(2);
         }
 
         [Test]
