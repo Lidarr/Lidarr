@@ -364,7 +364,7 @@ FINGERPRINT=AQAHJlMURlEURcgP6cwRD43Y4Ptw9FowncWPWkf6GB9-JYdP9OgJHw8u4Apw4SsOHMdx
         }
 
         [Test]
-        [SetCulture("de-DE")]
+        [SetCulture("tr-TR")]
         public void should_parse_fpcalc_text_with_noninteger_duration()
         {
             var text = @"FILE=Adele - 01 - 21 - Rolling in the Deep.flac
