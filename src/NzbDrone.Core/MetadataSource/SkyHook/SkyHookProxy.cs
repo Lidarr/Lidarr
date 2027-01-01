@@ -506,7 +506,8 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             if (resource.Releases != null)
             {
-                album.AlbumReleases = resource.Releases.Select(x => MapRelease(x, artistDict)).Where(x => x.TrackCount > 0).ToList();
+                var albumArtist = artistDict?.GetValueOrDefault(resource.ArtistId);
+                album.AlbumReleases = resource.Releases.Select(x => MapRelease(x, artistDict, albumArtist)).Where(x => x.TrackCount > 0).ToList();
 
                 // Monitor the release with most tracks
                 var mostTracks = album.AlbumReleases.Value.MaxBy(x => x.TrackCount);
@@ -525,7 +526,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return album;
         }
 
-        private static AlbumRelease MapRelease(ReleaseResource resource, Dictionary<string, ArtistMetadata> artistDict)
+        private static AlbumRelease MapRelease(ReleaseResource resource, Dictionary<string, ArtistMetadata> artistDict, ArtistMetadata albumArtist)
         {
             var release = new AlbumRelease();
             release.ForeignReleaseId = resource.Id;
@@ -539,7 +540,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             // Get the complete set of media/tracks returned by the API, adding missing media if necessary
             var allMedia = resource.Media.Select(MapMedium).ToList();
-            var allTracks = resource.Tracks.Select(x => MapTrack(x, artistDict));
+            var allTracks = resource.Tracks.Select(x => MapTrack(x, artistDict, albumArtist));
             if (!allMedia.Any())
             {
                 foreach (var n in allTracks.Select(x => x.MediumNumber).Distinct())
@@ -576,11 +577,12 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return medium;
         }
 
-        private static Track MapTrack(TrackResource resource, Dictionary<string, ArtistMetadata> artistDict)
+        private static Track MapTrack(TrackResource resource, Dictionary<string, ArtistMetadata> artistDict, ArtistMetadata albumArtist)
         {
             var track = new Track
             {
-                ArtistMetadata = artistDict[resource.ArtistId],
+                // Search results only include the album artists
+                ArtistMetadata = artistDict.GetValueOrDefault(resource.ArtistId, albumArtist),
                 Title = resource.TrackName,
                 ForeignTrackId = resource.Id,
                 OldForeignTrackIds = resource.OldIds,
