@@ -206,5 +206,37 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 new List<CustomFormat>())
             .Should().BeTrue();
         }
+
+        [Test]
+        public void should_return_true_when_quality_is_revision_upgrade_for_same_quality()
+        {
+            _qualityProfile.UpgradeAllowed = false;
+
+            Subject.IsUpgradeAllowed(
+                    _qualityProfile,
+                    new List<QualityModel> { new QualityModel(Quality.FLAC, new Revision(1)) },
+                    new List<CustomFormat> { _customFormatOne },
+                    new QualityModel(Quality.FLAC, new Revision(2)),
+                    new List<CustomFormat> { _customFormatOne })
+                .Should().BeTrue();
+        }
+
+        [Test]
+        public void should_return_false_when_revision_upgrade_for_one_quality_is_a_quality_upgrade_for_another_and_upgrading_is_not_allowed()
+        {
+            _qualityProfile.UpgradeAllowed = false;
+
+            Subject.IsUpgradeAllowed(
+                    _qualityProfile,
+                    new List<QualityModel>
+                    {
+                        new QualityModel(Quality.FLAC, new Revision(1)),
+                        new QualityModel(Quality.MP3_320, new Revision(1))
+                    },
+                    new List<CustomFormat> { _customFormatOne },
+                    new QualityModel(Quality.FLAC, new Revision(2)),
+                    new List<CustomFormat> { _customFormatOne })
+                .Should().BeFalse();
+        }
     }
 }
