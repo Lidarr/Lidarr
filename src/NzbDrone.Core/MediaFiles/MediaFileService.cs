@@ -4,6 +4,7 @@ using System.IO.Abstractions;
 using System.Linq;
 using NLog;
 using NzbDrone.Common;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
@@ -204,7 +205,7 @@ namespace NzbDrone.Core.MediaFiles
         public void Handle(ArtistMovedEvent message)
         {
             // TODO: Be more careful when arbitrary artist paths are allowed
-            var files = _mediaFileRepository.GetFilesWithBasePath(message.SourcePath);
+            var files = GetFilesInFolder(message.SourcePath);
 
             foreach (var file in files)
             {
@@ -231,9 +232,19 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (message.Action == ModelAction.Deleted)
             {
-                var files = GetFilesWithBasePath(message.Model.Path);
+                var files = GetFilesInFolder(message.Model.Path);
                 DeleteMany(files, DeleteMediaFileReason.Manual);
             }
+        }
+
+        private List<TrackFile> GetFilesInFolder(string folder)
+        {
+            // The database ignores case. File systems on Linux do not, so leave out the files of a folder with another case
+            var comparison = OsInfo.IsLinux ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+            return _mediaFileRepository.GetFilesWithBasePath(folder)
+                .Where(x => x.Path.StartsWith(folder, comparison))
+                .ToList();
         }
     }
 }
