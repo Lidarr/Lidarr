@@ -99,7 +99,8 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<IFileInfo> FilterUnchangedFiles(List<IFileInfo> files, FilterFilesType filter)
         {
-            if (filter == FilterFilesType.None)
+            // An empty folder, such as that of a new artist, needs no database lookup
+            if (filter == FilterFilesType.None || !files.Any())
             {
                 return files;
             }

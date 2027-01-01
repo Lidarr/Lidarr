@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NzbDrone.Common;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Music;
@@ -126,9 +127,24 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<TrackFile> GetFileWithPath(List<string> paths)
         {
+            if (paths.Count == 0)
+            {
+                return [];
+            }
+
+            // SQLite only ignores case for ASCII, and paths can be stored in another unicode form
+            var folder = paths.Select(p => new string(p.TakeWhile(char.IsAscii).ToArray())).ToList().GetLongestCommonPath();
+
+            // Backslash is the escape character of ILIKE
+            if (_database.DatabaseType == DatabaseType.PostgreSQL)
+            {
+                folder = folder.Replace(@"\", @"\\");
+            }
+
             // use more limited join for speed
             var builder = new SqlBuilder(_database.DatabaseType)
-                .LeftJoin<TrackFile, Track>((f, t) => f.Id == t.TrackFileId);
+                .LeftJoin<TrackFile, Track>((f, t) => f.Id == t.TrackFileId)
+                .Where<TrackFile>(f => f.Path.StartsWith(folder));
 
             var dict = new Dictionary<int, TrackFile>();
             _ = _database.QueryJoined<TrackFile, Track>(builder, (file, track) => MapTrack(dict, file, track)).ToList();
