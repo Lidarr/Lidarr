@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import Alert from 'Components/Alert';
 import SelectInput from 'Components/Form/SelectInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
@@ -439,6 +440,14 @@ class InteractiveImportModalContent extends Component {
           }
 
           {
+            inconsistentAlbumReleases && (
+              <Alert kind={kinds.WARNING}>
+                {translate('ManualImportMultipleAlbumReleases')}
+              </Alert>
+            )
+          }
+
+          {
             isPopulated && !!items.length && !isFetching && !isFetching &&
               <Table
                 columns={columns}
@@ -556,7 +565,21 @@ class InteractiveImportModalContent extends Component {
         <SelectAlbumReleaseModal
           isOpen={selectModalOpen === ALBUM_RELEASE}
           importIdsByAlbum={_.chain(items).filter((x) => x.album).groupBy((x) => x.album.id).mapValues((x) => x.map((y) => y.id)).value()}
-          albums={_.chain(items).filter((x) => x.album).keyBy((x) => x.album.id).mapValues((x) => ({ matchedReleaseId: x.albumReleaseId, album: x.album })).values().value()}
+          albums={_.chain(items)
+            .filter((x) => x.album)
+            .groupBy((x) => x.album.id)
+            .mapValues((albumItems) => {
+              const releaseIds = _.uniq(_.map(albumItems, 'albumReleaseId'));
+
+              return {
+                id: albumItems[0].album.id,
+                matchedReleaseId: releaseIds.length === 1 ? releaseIds[0] : null,
+                mixedReleases: releaseIds.length > 1,
+                album: albumItems[0].album
+              };
+            })
+            .values()
+            .value()}
           onModalClose={this.onSelectModalClose}
         />
 

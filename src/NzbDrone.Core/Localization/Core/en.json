@@ -1147,6 +1147,8 @@
   "Select...": "Select...",
   "SelectAlbum": "Select Album",
   "SelectAlbumRelease": "Select Album Release",
+  "MultipleReleases": "Multiple releases",
+  "ManualImportMultipleAlbumReleases": "Selected tracks match multiple releases. Use Select > Select Album Release to choose one release for all of them.",
   "SelectArtist": "Select Artist",
   "SelectFolder": "Select Folder",
   "SelectIndexerFlags": "Select Indexer Flags",

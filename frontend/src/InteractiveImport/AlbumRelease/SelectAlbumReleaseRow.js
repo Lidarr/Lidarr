@@ -6,6 +6,7 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
 import shortenList from 'Utilities/String/shortenList';
 import titleCase from 'Utilities/String/titleCase';
+import translate from 'Utilities/String/translate';
 
 class SelectAlbumReleaseRow extends Component {
 
@@ -23,6 +24,7 @@ class SelectAlbumReleaseRow extends Component {
     const {
       id,
       matchedReleaseId,
+      mixedReleases,
       title,
       disambiguation,
       releases,
@@ -30,6 +32,24 @@ class SelectAlbumReleaseRow extends Component {
     } = this.props;
 
     const extendedTitle = disambiguation ? `${title} (${disambiguation})` : title;
+
+    const releaseOptions = _.map(releases, (r) => ({
+      key: r.id,
+      value: `${r.title}` +
+        `${r.disambiguation ? ' (' : ''}${titleCase(r.disambiguation)}${r.disambiguation ? ')' : ''}` +
+        `, ${r.mediumCount} med, ${r.trackCount} tracks` +
+        `${r.country.length > 0 ? ', ' : ''}${shortenList(r.country)}` +
+        `${r.format ? ', [' : ''}${r.format}${r.format ? ']' : ''}` +
+        `${r.monitored ? ', Monitored' : ''}`
+    }));
+
+    if (mixedReleases) {
+      releaseOptions.unshift({
+        key: -1,
+        value: translate('MultipleReleases'),
+        isDisabled: true
+      });
+    }
 
     return (
       <TableRow>
@@ -57,16 +77,8 @@ class SelectAlbumReleaseRow extends Component {
                 <TableRowCell key={name}>
                   <SelectInput
                     name={id.toString()}
-                    values={_.map(releases, (r) => ({
-                      key: r.id,
-                      value: `${r.title}` +
-                        `${r.disambiguation ? ' (' : ''}${titleCase(r.disambiguation)}${r.disambiguation ? ')' : ''}` +
-                        `, ${r.mediumCount} med, ${r.trackCount} tracks` +
-                        `${r.country.length > 0 ? ', ' : ''}${shortenList(r.country)}` +
-                        `${r.format ? ', [' : ''}${r.format}${r.format ? ']' : ''}` +
-                        `${r.monitored ? ', Monitored' : ''}`
-                    }))}
-                    value={matchedReleaseId}
+                    values={releaseOptions}
+                    value={mixedReleases ? -1 : matchedReleaseId}
                     onChange={this.onInputChange}
                   />
                 </TableRowCell>
@@ -84,7 +96,8 @@ class SelectAlbumReleaseRow extends Component {
 
 SelectAlbumReleaseRow.propTypes = {
   id: PropTypes.number.isRequired,
-  matchedReleaseId: PropTypes.number.isRequired,
+  matchedReleaseId: PropTypes.number,
+  mixedReleases: PropTypes.bool,
   title: PropTypes.string.isRequired,
   disambiguation: PropTypes.string.isRequired,
   releases: PropTypes.arrayOf(PropTypes.object).isRequired,
