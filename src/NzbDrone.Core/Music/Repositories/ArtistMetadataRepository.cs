@@ -45,6 +45,7 @@ namespace NzbDrone.Core.Music
                         continue;
                     }
 
+                    MergeMissingMetadata(meta, existing);
                     meta.UseDbFieldsFrom(existing);
                     if (!meta.Equals(existing))
                     {
@@ -67,6 +68,19 @@ namespace NzbDrone.Core.Music
             _logger.Debug($"{upToDateMetadataCount} artist metadata up to date; Updating {updateMetadataList.Count}, Adding {addMetadataList.Count} artist metadata entries.");
 
             return updateMetadataList.Count > 0 || addMetadataList.Count > 0;
+        }
+
+        private static void MergeMissingMetadata(ArtistMetadata metadata, ArtistMetadata existing)
+        {
+            if (string.IsNullOrWhiteSpace(metadata.Overview))
+            {
+                metadata.Overview = existing.Overview;
+            }
+
+            if (metadata.Images?.Any() != true)
+            {
+                metadata.Images = existing.Images;
+            }
         }
 
         private static bool IsPlaceholderData(ArtistMetadata metadata) =>
