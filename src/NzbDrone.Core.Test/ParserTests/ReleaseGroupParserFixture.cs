@@ -81,6 +81,17 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.Parser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
+        [Test]
+        [SetCulture("tr-TR")]
+        public void should_match_uppercase_i_in_release_group_under_turkish_culture()
+        {
+            // The cached regex may already have been created under another culture.
+            var regex = Parser.Parser.CreateReleaseGroupRegex();
+            var match = regex.Match("Album-DIMENSION");
+
+            match.Groups["releasegroup"].Value.Should().Be("DIMENSION");
+        }
+
         [TestCase("Olafur.Arnalds-Remember-WEB-2018-EVL-RP", "EVL")]
         [TestCase("Olafur.Arnalds-Remember-WEB-2018-EVL-RP-RP", "EVL")]
         [TestCase("Olafur.Arnalds-Remember-WEB-2018-EVL-Obfuscated", "EVL")]
