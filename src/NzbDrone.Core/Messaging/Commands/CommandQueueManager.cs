@@ -9,6 +9,7 @@ using NzbDrone.Common.Composition;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 
@@ -16,6 +17,7 @@ namespace NzbDrone.Core.Messaging.Commands
 {
     public interface IManageCommandQueue
     {
+        (ConditionalAlbumSearchStatus Status, int? CommandId) TryPushAlbumSearch(int albumId, bool manualRequest = false);
         List<CommandModel> PushMany<TCommand>(List<TCommand> commands)
             where TCommand : Command;
         CommandModel Push<TCommand>(TCommand command, CommandPriority priority = CommandPriority.Normal, CommandTrigger trigger = CommandTrigger.Unspecified)
@@ -120,22 +122,52 @@ namespace NzbDrone.Core.Messaging.Commands
                     return existing;
                 }
 
-                var commandModel = new CommandModel
+                return EnqueueCommand(command, priority, trigger);
+            }
+        }
+
+        public (ConditionalAlbumSearchStatus Status, int? CommandId) TryPushAlbumSearch(int albumId, bool manualRequest = false)
+        {
+            if (albumId <= 0)
+            {
+                return (ConditionalAlbumSearchStatus.Invalid, null);
+            }
+
+            lock (_commandQueue)
+            {
+                var active = _commandQueue.Cast<CommandModel>()
+                    .Where(c => c.Status == CommandStatus.Queued || c.Status == CommandStatus.Started)
+                    .ToList();
+
+                foreach (var existing in active)
                 {
-                    Name = command.Name,
-                    Body = command,
-                    QueuedAt = DateTime.UtcNow,
-                    Trigger = trigger,
-                    Priority = priority,
-                    Status = CommandStatus.Queued
-                };
+                    if (existing.Body is AlbumSearchCommand search && search.AlbumIds != null && search.AlbumIds.Count == 1 && search.AlbumIds[0] == albumId)
+                    {
+                        if (manualRequest && search.IsConditionalSearch)
+                        {
+                            _commandQueue.TryPromoteConditionalSearch(existing, c => _repo.SetFields(c, v => v.Body));
+                        }
 
-                _logger.Trace("Inserting new command: {0}", commandModel.Name);
+                        return (ConditionalAlbumSearchStatus.Existing, existing.Id);
+                    }
+                }
 
-                _repo.Insert(commandModel);
-                _commandQueue.Add(commandModel);
+                foreach (var existing in active)
+                {
+                    if (existing.Body is AlbumSearchCommand search && (search.AlbumIds == null || search.AlbumIds.Contains(albumId)))
+                    {
+                        return (ConditionalAlbumSearchStatus.Conflict, existing.Id);
+                    }
 
-                return commandModel;
+                    if (existing.Body is MissingAlbumSearchCommand or CutoffUnmetAlbumSearchCommand or ArtistSearchCommand)
+                    {
+                        return (ConditionalAlbumSearchStatus.Conflict, existing.Id);
+                    }
+                }
+
+                var command = new AlbumSearchCommand(new List<int> { albumId }) { IsConditionalSearch = true, IsManualConditionalSearch = manualRequest };
+                var accepted = EnqueueCommand(command, CommandPriority.Normal, CommandTrigger.Unspecified);
+                return (ConditionalAlbumSearchStatus.Accepted, accepted.Id);
             }
         }
 
@@ -243,6 +275,26 @@ namespace NzbDrone.Core.Messaging.Commands
             _commandQueue.RemoveMany(commands);
 
             _repo.Trim();
+        }
+
+        private CommandModel EnqueueCommand(Command command, CommandPriority priority, CommandTrigger trigger)
+        {
+            var commandModel = new CommandModel
+            {
+                Name = command.Name,
+                Body = command,
+                QueuedAt = DateTime.UtcNow,
+                Trigger = trigger,
+                Priority = priority,
+                Status = CommandStatus.Queued
+            };
+
+            _logger.Trace("Inserting new command: {0}", commandModel.Name);
+
+            _repo.Insert(commandModel);
+            _commandQueue.Add(commandModel);
+
+            return commandModel;
         }
 
         private Command GetCommand(string commandName)

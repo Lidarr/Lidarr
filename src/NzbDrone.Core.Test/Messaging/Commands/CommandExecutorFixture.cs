@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common;
+using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
@@ -198,6 +200,31 @@ namespace NzbDrone.Core.Test.Messaging.Commands
 
             Mocker.GetMock<IManageCommandQueue>()
                   .Verify(s => s.Complete(It.Is<CommandModel>(c => c == commandModel), commandModel.Message), Times.Once());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void should_pass_pipeline_shutdown_token_only_to_conditional_search(bool conditional)
+        {
+            GivenCommandQueue();
+            var command = new AlbumSearchCommand(new List<int> { 1003 }) { IsConditionalSearch = conditional };
+            var handler = new Mock<IExecute<AlbumSearchCommand>>();
+            var observedToken = CancellationToken.None;
+            handler.Setup(s => s.Execute(command)).Callback(() =>
+            {
+                observedToken = command.CoordinationCancellationToken;
+                Subject.Handle(new ApplicationShutdownRequested());
+            });
+            Mocker.GetMock<IServiceFactory>()
+                .Setup(c => c.Build(typeof(IExecute<AlbumSearchCommand>)))
+                .Returns(handler.Object);
+
+            Subject.Handle(new ApplicationStartedEvent());
+            QueueAndWaitForExecution(new CommandModel { Body = command });
+
+            Assert.That(observedToken.CanBeCanceled, Is.EqualTo(conditional));
+            Assert.That(observedToken.IsCancellationRequested, Is.EqualTo(conditional));
+            handler.Verify(s => s.Execute(command), Times.Once());
         }
     }
 

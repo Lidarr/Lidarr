@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using NLog;
 using NzbDrone.Common;
+using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.ProgressMessaging;
@@ -35,11 +36,12 @@ namespace NzbDrone.Core.Messaging.Commands
         {
             try
             {
-                foreach (var command in _commandQueueManager.Queue(_cancellationTokenSource.Token))
+                var cancellationToken = _cancellationTokenSource.Token;
+                foreach (var command in _commandQueueManager.Queue(cancellationToken))
                 {
                     try
                     {
-                        ExecuteCommand((dynamic)command.Body, command);
+                        ExecuteCommand((dynamic)command.Body, command, cancellationToken);
                     }
                     catch (Exception ex)
                     {
@@ -61,7 +63,7 @@ namespace NzbDrone.Core.Messaging.Commands
             }
         }
 
-        private void ExecuteCommand<TCommand>(TCommand command, CommandModel commandModel)
+        private void ExecuteCommand<TCommand>(TCommand command, CommandModel commandModel, CancellationToken cancellationToken)
             where TCommand : Command
         {
             IExecute<TCommand> handler = null;
@@ -78,6 +80,11 @@ namespace NzbDrone.Core.Messaging.Commands
                 if (ProgressMessageContext.CommandModel == null)
                 {
                     ProgressMessageContext.CommandModel = commandModel;
+                }
+
+                if (command is AlbumSearchCommand { IsConditionalSearch: true } albumSearch)
+                {
+                    albumSearch.CoordinationCancellationToken = cancellationToken;
                 }
 
                 handler.Execute(command);

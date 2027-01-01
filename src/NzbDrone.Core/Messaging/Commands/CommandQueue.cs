@@ -3,13 +3,17 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using NzbDrone.Core.IndexerSearch;
 
 namespace NzbDrone.Core.Messaging.Commands
 {
     public class CommandQueue : IEnumerable
     {
+        private const int CONDITIONAL_SEARCH_BURST_LIMIT = 3;
+
         private readonly object _mutex = new object();
         private readonly List<CommandModel> _items;
+        private int _conditionalBurst;
 
         public CommandQueue()
         {
@@ -144,6 +148,68 @@ namespace NzbDrone.Core.Messaging.Commands
             }
         }
 
+        private static bool IsSearch(CommandModel command)
+        {
+            return command.Body is AlbumSearchCommand or MissingAlbumSearchCommand or CutoffUnmetAlbumSearchCommand or ArtistSearchCommand;
+        }
+
+        private static bool IsConditional(CommandModel command)
+        {
+            return command.Body is AlbumSearchCommand search && search.IsConditionalSearch;
+        }
+
+        private CommandModel SelectNext(IEnumerable<CommandModel> candidates)
+        {
+            var ordered = candidates.OrderByDescending(c => c.Priority).ThenBy(c => c.QueuedAt).ToList();
+            var first = ordered.FirstOrDefault();
+            if (first == null)
+            {
+                return null;
+            }
+
+            var searches = ordered.TakeWhile(c => c.Priority == first.Priority && IsSearch(c) && !c.Body.IsExclusive).ToList();
+            if (!searches.Any(IsConditional))
+            {
+                return first;
+            }
+
+            var native = searches.FirstOrDefault(c => !IsConditional(c));
+            if (native != null && _conditionalBurst >= CONDITIONAL_SEARCH_BURST_LIMIT)
+            {
+                return native;
+            }
+
+            return searches.Where(IsConditional)
+                .OrderByDescending(c => ((AlbumSearchCommand)c.Body).IsManualConditionalSearch)
+                .First();
+        }
+
+        internal bool TryPromoteConditionalSearch(CommandModel command, Action<CommandModel> persist)
+        {
+            lock (_mutex)
+            {
+                if (!_items.Contains(command) || command.Status != CommandStatus.Queued ||
+                    command.Body is not AlbumSearchCommand search || !search.IsConditionalSearch || search.IsManualConditionalSearch)
+                {
+                    return false;
+                }
+
+                search.IsManualConditionalSearch = true;
+                try
+                {
+                    persist(command);
+                }
+                catch
+                {
+                    search.IsManualConditionalSearch = false;
+                    throw;
+                }
+
+                Monitor.PulseAll(_mutex);
+                return true;
+            }
+        }
+
         public bool TryGet(out CommandModel item)
         {
             var rval = true;
@@ -181,9 +247,7 @@ namespace NzbDrone.Core.Messaging.Commands
                         queuedCommands = queuedCommands.Where(c => c.Status == CommandStatus.Queued && !c.Body.IsExclusive);
                     }
 
-                    var localItem = queuedCommands.OrderByDescending(c => c.Priority)
-                                                  .ThenBy(c => c.QueuedAt)
-                                                  .FirstOrDefault();
+                    var localItem = SelectNext(queuedCommands);
 
                     // Nothing queued that meets the requirements
                     if (localItem == null)
@@ -209,6 +273,15 @@ namespace NzbDrone.Core.Messaging.Commands
                     {
                         localItem.StartedAt = DateTime.UtcNow;
                         localItem.Status = CommandStatus.Started;
+
+                        if (IsConditional(localItem))
+                        {
+                            _conditionalBurst = Math.Min(CONDITIONAL_SEARCH_BURST_LIMIT, _conditionalBurst + 1);
+                        }
+                        else if (IsSearch(localItem))
+                        {
+                            _conditionalBurst = 0;
+                        }
 
                         item = localItem;
                     }
