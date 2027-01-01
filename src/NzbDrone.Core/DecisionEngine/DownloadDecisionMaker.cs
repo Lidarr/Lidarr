@@ -67,12 +67,13 @@ namespace NzbDrone.Core.DecisionEngine
             foreach (var report in reports)
             {
                 DownloadDecision decision = null;
+                ParsedAlbumInfo parsedAlbumInfo = null;
                 _logger.ProgressTrace("Processing release {0}/{1}", reportNumber, reports.Count);
                 _logger.Debug("Processing release '{0}' from '{1}'", report.Title, report.Indexer);
 
                 try
                 {
-                    var parsedAlbumInfo = Parser.Parser.ParseAlbumTitle(report.Title);
+                    parsedAlbumInfo = Parser.Parser.ParseAlbumTitle(report.Title);
 
                     if (parsedAlbumInfo == null && searchCriteria != null)
                     {
@@ -161,7 +162,17 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
-                    var remoteAlbum = new RemoteAlbum { Release = report };
+                    parsedAlbumInfo ??= new ParsedAlbumInfo
+                    {
+                        Quality = QualityParser.ParseQuality(report.Title, null, 0)
+                    };
+
+                    var remoteAlbum = new RemoteAlbum
+                    {
+                        Release = report,
+                        ParsedAlbumInfo = parsedAlbumInfo
+                    };
+
                     decision = new DownloadDecision(remoteAlbum, new Rejection("Unexpected error processing release"));
                 }
 
