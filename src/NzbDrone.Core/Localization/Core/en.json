@@ -642,6 +642,8 @@
   "IndexerSettingsSeedRatioHelpText": "The ratio a torrent should reach before stopping, empty uses the download client's default. Ratio should be at least 1.0 and follow the indexers rules",
   "IndexerSettingsSeedTime": "Seed Time",
   "IndexerSettingsSeedTimeHelpText": "The time a torrent should be seeded before stopping, empty uses the download client's default",
+  "IndexerSettingsUseApiBudgetPacing": "Use API Credit Budget Pacing",
+  "IndexerSettingsUseApiBudgetPacingHelpText": "Pace API requests using the tracker's API credit cost catalog and budget. Only enable this for trackers that publish an API credit budget, such as Orpheus Network.",
   "IndexerStatusCheckAllClientMessage": "All indexers are unavailable due to failures",
   "IndexerStatusCheckSingleClientMessage": "Indexers unavailable due to failures: {0}",
   "IndexerTagHelpText": "Only use this indexer for artist with at least one matching tag. Leave blank to use with all artists.",

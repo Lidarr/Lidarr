@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -63,6 +64,40 @@ namespace NzbDrone.Core.Test.IndexerTests.GazelleTests
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("2017-12-11 00:17:53"));
             releaseInfo.Size.Should().Be(653734702);
+        }
+
+        [Test]
+        public async Task should_not_use_budget_pacer_when_disabled()
+        {
+            var recentFeed = ReadAllText(@"Files/Indexers/Gazelle/Gazelle.json");
+            var indexFeed = ReadAllText(@"Files/Indexers/Gazelle/GazelleIndex.json");
+            var requests = new List<HttpRequest>();
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.IsAny<HttpRequest>()))
+                .Returns((HttpRequest r) =>
+                {
+                    requests.Add(r);
+
+                    if (r.Url.FullUri.Contains("action=browse"))
+                    {
+                        return Task.FromResult(new HttpResponse(r, new HttpHeader { ContentType = "application/json" }, recentFeed));
+                    }
+
+                    return Task.FromResult(new HttpResponse(r, new HttpHeader(), indexFeed));
+                });
+
+            var releases = await Subject.FetchRecent();
+
+            releases.Should().HaveCount(4);
+            requests.Should().NotContain(r => r.Url.FullUri.Contains("action=endpoint"));
+
+            var browseRequest = requests.Single(r => r.Url.FullUri.Contains("action=browse"));
+            browseRequest.RateLimit.Should().Be(TimeSpan.FromSeconds(3));
+            browseRequest.RateLimitKey.Should().Be(Subject.Definition.Id.ToString());
+
+            Mocker.GetMock<IGazelleBudgetService>()
+                .Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         }
     }
 }
