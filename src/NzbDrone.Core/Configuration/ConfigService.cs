@@ -263,6 +263,13 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("AllowFingerprinting", value); }
         }
 
+        public string AcoustIdUserApiKey
+        {
+            get { return GetValue("AcoustIdUserApiKey", ""); }
+
+            set { SetValue("AcoustIdUserApiKey", value); }
+        }
+
         public bool SetPermissionsLinux
         {
             get { return GetValueBoolean("SetPermissionsLinux", false); }

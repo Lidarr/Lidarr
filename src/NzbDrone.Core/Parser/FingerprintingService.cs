@@ -13,6 +13,8 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Parser
@@ -21,6 +23,11 @@ namespace NzbDrone.Core.Parser
     {
         bool IsSetup();
         Version FpcalcVersion();
+        bool IsUserApiKeyRejected();
+        bool? ValidateUserApiKey(string userApiKey);
+        AcoustIdUserKeyLink RequestUserKeyLink(string returnUrl);
+        AcoustIdUserKeyLinkStatus GetUserKeyLinkStatus(string userApiKey);
+        AcoustIdUserKeyLinkStatus CompleteUserKeyLink();
         void Lookup(List<LocalTrack> tracks, double threshold);
     }
 
@@ -33,13 +40,23 @@ namespace NzbDrone.Core.Parser
     public class FingerprintingService : IFingerprintingService
     {
         private const string _acoustIdUrl = "https://api.acoustid.org/v2/lookup";
+        private const string _acoustIdRequestLinkUrl = "https://api.acoustid.org/v2/user/request_link";
+        private const string _acoustIdLinkStatusUrl = "https://api.acoustid.org/v2/user/link_status";
         private const string _acoustIdApiKey = "QANd68ji1L";
+
+        private const string _acoustIdValidationTrackId = "9ff43b6a-4f16-427c-93c2-92307ca505e0";
         private const int _fingerprintingTimeout = 10000;
+        private const string MissingUserApiKeyCacheKey = "missing";
+        private const string PendingUserKeyLinkCacheKey = "pending";
 
         private readonly Logger _logger;
         private readonly IHttpClient _httpClient;
+        private readonly IConfigService _configService;
+        private readonly IEventAggregator _eventAggregator;
         private readonly IHttpRequestBuilderFactory _customerRequestBuilder;
         private readonly ICached<AcoustId> _cache;
+        private readonly ICached<bool> _rejectedUserApiKeys;
+        private readonly ICached<AcoustIdUserKeyLink> _userKeyLinks;
 
         private readonly string _fpcalcPath;
         private readonly Version _fpcalcVersion;
@@ -47,11 +64,17 @@ namespace NzbDrone.Core.Parser
 
         public FingerprintingService(Logger logger,
                                      IHttpClient httpClient,
+                                     IConfigService configService,
+                                     IEventAggregator eventAggregator,
                                      ICacheManager cacheManager)
         {
             _logger = logger;
             _httpClient = httpClient;
+            _configService = configService;
+            _eventAggregator = eventAggregator;
             _cache = cacheManager.GetCache<AcoustId>(GetType());
+            _rejectedUserApiKeys = cacheManager.GetCache<bool>(GetType(), "rejectedUserApiKeys");
+            _userKeyLinks = cacheManager.GetCache<AcoustIdUserKeyLink>(GetType(), "userKeyLinks");
 
             _customerRequestBuilder = new HttpRequestBuilder(_acoustIdUrl).CreateFactory();
 
@@ -74,6 +97,13 @@ namespace NzbDrone.Core.Parser
 
         public bool IsSetup() => _fpcalcPath.IsNotNullOrWhiteSpace();
         public Version FpcalcVersion() => _fpcalcVersion;
+
+        public bool IsUserApiKeyRejected()
+        {
+            var userApiKey = _configService.AcoustIdUserApiKey?.Trim();
+
+            return userApiKey.IsNotNullOrWhiteSpace() && _rejectedUserApiKeys.Find(userApiKey);
+        }
 
         private string GetFpcalcPath()
         {
@@ -323,6 +353,178 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
+        public bool? ValidateUserApiKey(string userApiKey)
+        {
+            userApiKey = userApiKey?.Trim();
+
+            if (userApiKey.IsNullOrWhiteSpace())
+            {
+                return false;
+            }
+
+            var httpRequest = _customerRequestBuilder.Create()
+                .WithRateLimit(0.334)
+                .Build();
+
+            var content = $"client={_acoustIdApiKey}&user={Uri.EscapeDataString(userApiKey)}&format=json&trackid={_acoustIdValidationTrackId}";
+
+            httpRequest.SetContent(Encoding.UTF8.GetBytes(content));
+            httpRequest.Headers.ContentType = "application/x-www-form-urlencoded";
+            httpRequest.SuppressHttpError = true;
+            httpRequest.RequestTimeout = TimeSpan.FromSeconds(10);
+
+            try
+            {
+                var httpResponse = _httpClient.Post<LookupResponse>(httpRequest);
+                var response = httpResponse.Resource;
+
+                if (response?.Error?.Code == AcoustIdErrorCode.InvalidUserApikey)
+                {
+                    return false;
+                }
+
+                if (httpResponse.HasHttpError || response?.Status != "ok")
+                {
+                    _logger.Warn("Unable to verify AcoustID user API key: {0}", response?.Error?.Message ?? httpResponse.StatusCode.ToString());
+                    return null;
+                }
+
+                _rejectedUserApiKeys.Remove(userApiKey);
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                _logger.Warn(e, "Unable to verify AcoustID user API key");
+                return null;
+            }
+        }
+
+        public AcoustIdUserKeyLink RequestUserKeyLink(string returnUrl)
+        {
+            var content = $"client={_acoustIdApiKey}&format=json&device={Uri.EscapeDataString(GetDeviceName())}";
+
+            if (returnUrl.IsNotNullOrWhiteSpace() && returnUrl.Length <= 2000 &&
+                (returnUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || returnUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            {
+                content += $"&return_url={Uri.EscapeDataString(returnUrl)}";
+            }
+
+            var response = PostUserKeyRequest<RequestLinkResponse>(_acoustIdRequestLinkUrl, content, null, r => r.Error);
+            var link = response?.User?.Link;
+
+            if (response?.User?.ApiKey.IsNullOrWhiteSpace() != false || link == null)
+            {
+                _logger.Warn("Unable to request an AcoustID user key link: {0}", response?.Error?.Message ?? "invalid response");
+                return null;
+            }
+
+            var userKeyLink = new AcoustIdUserKeyLink
+            {
+                ApiKey = response.User.ApiKey,
+                Code = link.Code,
+                Url = link.Url,
+                Expires = link.Expires
+            };
+
+            _userKeyLinks.Set(PendingUserKeyLinkCacheKey, userKeyLink, link.Expires.Subtract(DateTime.UtcNow));
+
+            return userKeyLink;
+        }
+
+        public AcoustIdUserKeyLinkStatus CompleteUserKeyLink()
+        {
+            var pending = _userKeyLinks.Find(PendingUserKeyLinkCacheKey);
+
+            if (pending == null)
+            {
+                return new AcoustIdUserKeyLinkStatus { State = "expired" };
+            }
+
+            var status = GetUserKeyLinkStatus(pending.ApiKey);
+
+            if (status == null)
+            {
+                return null;
+            }
+
+            if (status.State == "approved")
+            {
+                status.ApiKey = pending.ApiKey;
+            }
+
+            if (status.State != "pending")
+            {
+                _userKeyLinks.Remove(PendingUserKeyLinkCacheKey);
+            }
+
+            return status;
+        }
+
+        public AcoustIdUserKeyLinkStatus GetUserKeyLinkStatus(string userApiKey)
+        {
+            if (userApiKey.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            var response = PostUserKeyRequest<LinkStatusResponse>(_acoustIdLinkStatusUrl, $"client={_acoustIdApiKey}&format=json", userApiKey.Trim(), r => r.Error);
+
+            if (response?.Key?.State == null)
+            {
+                _logger.Debug("Unable to get AcoustID user key link status: {0}", response?.Error?.Message ?? "invalid response");
+                return null;
+            }
+
+            return new AcoustIdUserKeyLinkStatus
+            {
+                State = response.Key.State,
+                Expires = response.Key.Expires
+            };
+        }
+
+        private T PostUserKeyRequest<T>(string url, string content, string userApiKey, Func<T, LookupError> getError, int retry = 3)
+            where T : class, new()
+        {
+            var httpRequest = new HttpRequestBuilder(url).Build();
+            httpRequest.Method = System.Net.Http.HttpMethod.Post;
+            httpRequest.SetContent(Encoding.UTF8.GetBytes(content));
+            httpRequest.Headers.ContentType = "application/x-www-form-urlencoded";
+            httpRequest.SuppressHttpError = true;
+            httpRequest.RequestTimeout = TimeSpan.FromSeconds(10);
+
+            if (userApiKey.IsNotNullOrWhiteSpace())
+            {
+                httpRequest.Headers.Add("Acoustid-User-Key", userApiKey);
+            }
+
+            try
+            {
+                var response = _httpClient.Post<T>(httpRequest).Resource;
+
+                if (response != null && getError(response)?.Code == AcoustIdErrorCode.TooManyRequests && retry > 0)
+                {
+                    _logger.Trace("Too many requests, retrying in 1s");
+                    Thread.Sleep(TimeSpan.FromSeconds(1));
+                    return PostUserKeyRequest(url, content, userApiKey, getError, retry - 1);
+                }
+
+                return response;
+            }
+            catch (Exception e)
+            {
+                _logger.Warn(e, "AcoustID request failed");
+                return null;
+            }
+        }
+
+        private static string GetDeviceName()
+        {
+            var name = $"Lidarr on {Environment.MachineName}";
+
+            return name.Length > 100 ? name.Substring(0, 100) : name;
+        }
+
         public void Lookup(List<LocalTrack> tracks, double threshold)
         {
             if (!IsSetup())
@@ -330,10 +532,29 @@ namespace NzbDrone.Core.Parser
                 return;
             }
 
-            Lookup(tracks.Select(x => Tuple.Create(x, GetFingerprint(x.Path))).ToList(), threshold);
+            var userApiKey = GetUserApiKey();
+
+            if (userApiKey == null)
+            {
+                return;
+            }
+
+            Lookup(tracks.Select(x => Tuple.Create(x, GetFingerprint(x.Path))).ToList(), threshold, userApiKey);
         }
 
         public void Lookup(List<Tuple<LocalTrack, AcoustId>> files, double threshold)
+        {
+            var userApiKey = GetUserApiKey();
+
+            if (userApiKey == null)
+            {
+                return;
+            }
+
+            Lookup(files, threshold, userApiKey);
+        }
+
+        private void Lookup(List<Tuple<LocalTrack, AcoustId>> files, double threshold, string userApiKey)
         {
             var toLookup = files.Where(x => x.Item2 != null).ToList();
             if (!toLookup.Any())
@@ -341,18 +562,18 @@ namespace NzbDrone.Core.Parser
                 return;
             }
 
-            var request = GenerateRequest(toLookup);
-            var response = GetResponse(request);
+            var request = GenerateRequest(toLookup, userApiKey);
+            var response = GetResponse(request, userApiKey);
             ParseResponse(response, toLookup, threshold);
         }
 
-        public HttpRequest GenerateRequest(List<Tuple<LocalTrack, AcoustId>> toLookup)
+        public HttpRequest GenerateRequest(List<Tuple<LocalTrack, AcoustId>> toLookup, string userApiKey)
         {
             var httpRequest = _customerRequestBuilder.Create()
                 .WithRateLimit(0.334)
                 .Build();
 
-            var sb = new StringBuilder($"client={_acoustIdApiKey}&format=json&meta=recordingids&batch=1", 2000);
+            var sb = new StringBuilder($"client={_acoustIdApiKey}&user={Uri.EscapeDataString(userApiKey)}&format=json&meta=recordingids&batch=1", 2000);
             for (var i = 0; i < toLookup.Count; i++)
             {
                 sb.Append($"&duration.{i}={toLookup[i].Item2.Duration:F0}&fingerprint.{i}={toLookup[i].Item2.Fingerprint}");
@@ -368,7 +589,7 @@ namespace NzbDrone.Core.Parser
             return httpRequest;
         }
 
-        public LookupResponse GetResponse(HttpRequest request, int retry = 3)
+        public LookupResponse GetResponse(HttpRequest request, string userApiKey, int retry = 3)
         {
             HttpResponse<LookupResponse> httpResponse;
 
@@ -379,7 +600,7 @@ namespace NzbDrone.Core.Parser
             catch (UnexpectedHtmlContentException e)
             {
                 _logger.Warn(e, "AcoustId API gave invalid response");
-                return retry > 0 ? GetResponse(request, retry - 1) : null;
+                return retry > 0 ? GetResponse(request, userApiKey, retry - 1) : null;
             }
             catch (Exception e)
             {
@@ -397,7 +618,16 @@ namespace NzbDrone.Core.Parser
                     {
                         _logger.Trace($"Too many requests, retrying in 1s");
                         Thread.Sleep(TimeSpan.FromSeconds(1));
-                        return GetResponse(request, retry - 1);
+                        return GetResponse(request, userApiKey, retry - 1);
+                    }
+
+                    if (response.Error.Code == AcoustIdErrorCode.InvalidUserApikey)
+                    {
+                        _rejectedUserApiKeys.Set(userApiKey, true);
+
+                        _logger.Warn("AcoustID rejected the user API key. Fingerprinting is disabled.");
+
+                        _eventAggregator.PublishEvent(new AcoustIdUserApiKeyRejectedEvent());
                     }
 
                     _logger.Debug($"Webservice error {response.Error.Code}: {response.Error.Message}");
@@ -411,6 +641,27 @@ namespace NzbDrone.Core.Parser
             }
 
             return response;
+        }
+
+        private string GetUserApiKey()
+        {
+            var userApiKey = _configService.AcoustIdUserApiKey?.Trim();
+
+            if (userApiKey.IsNotNullOrWhiteSpace())
+            {
+                if (!_rejectedUserApiKeys.Find(userApiKey))
+                {
+                    return userApiKey;
+                }
+
+                _logger.Warn("AcoustID rejected the user API key. Fingerprinting is disabled.");
+
+                return null;
+            }
+
+            _logger.Debug("AcoustID API key not set. Skipping fingerprinting");
+
+            return null;
         }
 
         private void ParseResponse(LookupResponse response, List<Tuple<LocalTrack, AcoustId>> toLookup, double threshold)
@@ -478,6 +729,40 @@ namespace NzbDrone.Core.Parser
             InsecureRequest = 16,
             UnknownApplication = 17,
             FingerprintNotFound = 18
+        }
+
+        public class RequestLinkResponse
+        {
+            public string Status { get; set; }
+            public LookupError Error { get; set; }
+            public RequestLinkUser User { get; set; }
+        }
+
+        public class RequestLinkUser
+        {
+            [JsonProperty("apikey")]
+            public string ApiKey { get; set; }
+            public RequestLinkDetails Link { get; set; }
+        }
+
+        public class RequestLinkDetails
+        {
+            public string Code { get; set; }
+            public string Url { get; set; }
+            public DateTime Expires { get; set; }
+        }
+
+        public class LinkStatusResponse
+        {
+            public string Status { get; set; }
+            public LookupError Error { get; set; }
+            public LinkStatusKey Key { get; set; }
+        }
+
+        public class LinkStatusKey
+        {
+            public string State { get; set; }
+            public DateTime? Expires { get; set; }
         }
 
         public class LookupError

@@ -403,6 +403,56 @@ class MediaManagement extends Component {
                     />
                   </FormGroup>
 
+                  {
+                    settings.allowFingerprinting.value === 'never' ?
+                      null :
+                      <FormGroup
+                        advancedSettings={advancedSettings}
+                        isAdvanced={true}
+                      >
+                        <FormLabel>
+                          {translate('AcoustIdUserApiKey')}
+                        </FormLabel>
+
+                        <FormInputGroup
+                          type={inputTypes.TEXT}
+                          name="acoustIdUserApiKey"
+                          helpText={translate('AcoustIdUserApiKeyHelpText')}
+                          helpTextWarning={
+                            settings.acoustIdUserApiKey.value ?
+                              undefined :
+                              translate('AcoustIdUserApiKeyHelpTextWarning')
+                          }
+                          helpLink="https://acoustid.org/api-key"
+                          onChange={onInputChange}
+                          {...settings.acoustIdUserApiKey}
+                        />
+                      </FormGroup>
+                  }
+
+                  {
+                    settings.allowFingerprinting.value === 'never' ?
+                      null :
+                      <FormGroup
+                        advancedSettings={advancedSettings}
+                        isAdvanced={true}
+                      >
+                        <FormLabel>
+                          {translate('AcoustIdConnect')}
+                        </FormLabel>
+
+                        <FormInputGroup
+                          type={inputTypes.OAUTH}
+                          name="acoustIdConnect"
+                          label={translate('AcoustIdConnect')}
+                          provider="acoustid"
+                          providerData={{}}
+                          section="settings.mediaManagement"
+                          onChange={onInputChange}
+                        />
+                      </FormGroup>
+                  }
+
                   <FormGroup
                     advancedSettings={advancedSettings}
                     isAdvanced={true}

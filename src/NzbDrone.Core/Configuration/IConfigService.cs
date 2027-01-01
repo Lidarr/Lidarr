@@ -41,6 +41,7 @@ namespace NzbDrone.Core.Configuration
         bool WatchLibraryForChanges { get; set; }
         RescanAfterRefreshType RescanAfterRefresh { get; set; }
         AllowFingerprinting AllowFingerprinting { get; set; }
+        string AcoustIdUserApiKey { get; set; }
 
         // Permissions (Media Management)
         bool SetPermissionsLinux { get; set; }
