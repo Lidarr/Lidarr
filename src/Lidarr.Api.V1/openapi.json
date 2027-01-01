@@ -27,6 +27,35 @@
     }
   ],
   "paths": {
+    "/api/v1/acoustid/action/{name}": {
+      "post": {
+        "tags": [
+          "AcoustId"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "callbackUrl",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/album": {
       "get": {
         "tags": [
@@ -11117,6 +11146,10 @@
           "allowFingerprinting": {
             "$ref": "#/components/schemas/AllowFingerprinting"
           },
+          "acoustIdUserApiKey": {
+            "type": "string",
+            "nullable": true
+          },
           "setPermissionsLinux": {
             "type": "boolean"
           },
@@ -13671,6 +13704,9 @@
     }
   ],
   "tags": [
+    {
+      "name": "AcoustId"
+    },
     {
       "name": "Album"
     },
