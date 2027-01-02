@@ -286,6 +286,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             approvedDecisions.Count.Should().Be(1);
         }
 
+        [TestCase("Shangri-La", "Mark Knopfler-Shangri-La-CD-FLAC-2004-flicFLAC-T1T", true)]
+        [TestCase("Shangri\u2010La", "Mark Knopfler-Shangri-La-CD-FLAC-2004-flicFLAC-T1T", true)]
+        [TestCase("Shangri-La", "Mark_Knopfler-Shangri-La-(Deluxe_Edition)-2CD-FLAC-2004-GRP", true)]
+        [TestCase("Shangri-La", "Mark Knopfler-Shangri-La-2004-GRP", true)]
+        [TestCase("Shangri-La", "Mark Knopfler-Shangri-Lament-CD-FLAC-2004-GRP", false)]
+        [TestCase("Shangri-La", "Mark Knopfler-Shangri-La Sessions-CD-FLAC-2004-GRP", false)]
+        [TestCase("Shangri-La", "Mark Knopfler-Shangri-CD-FLAC-2004-GRP", false)]
+        public void should_only_approve_searched_album_when_title_is_hyphenated(string albumTitle, string releaseTitle, bool approved)
+        {
+            var artist = new Artist { Name = "Mark Knopfler" };
+            var album = new Album { Title = albumTitle };
+
+            var criteria = new AlbumSearchCriteria
+            {
+                Artist = artist,
+                Albums = new List<Album> { album },
+                AlbumTitle = album.Title
+            };
+
+            // The inexact match maps a truncated title to the searched album
+            Mocker.GetMock<IParsingService>()
+                .Setup(v => v.Map(It.IsAny<ParsedAlbumInfo>(), It.IsAny<SearchCriteriaBase>()))
+                .Returns<ParsedAlbumInfo, SearchCriteriaBase>((p, c) =>
+                    new RemoteAlbum
+                    {
+                        ParsedAlbumInfo = p,
+                        Artist = artist,
+                        Albums = new List<Album> { album }
+                    });
+
+            Mocker.SetConstant<IEnumerable<IDecisionEngineSpecification>>(new List<IDecisionEngineSpecification>
+            {
+                Mocker.Resolve<NzbDrone.Core.DecisionEngine.Specifications.Search.SingleAlbumSearchMatchSpecification>()
+            });
+
+            var decisions = Subject.GetSearchDecision(new List<ReleaseInfo> { new ReleaseInfo { Title = releaseTitle } }, criteria);
+
+            decisions.Single().Approved.Should().Be(approved);
+        }
+
         [Test]
         public void should_not_allow_download_if_artist_is_unknown()
         {
