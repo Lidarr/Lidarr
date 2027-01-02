@@ -65,11 +65,10 @@ class SelectAlbumReleaseModalContent extends Component {
                     albums.map((item) => {
                       return (
                         <SelectAlbumReleaseRow
-                          key={item.album.id}
-                          matchedReleaseId={item.matchedReleaseId}
+                          key={item.id}
+                          {...item}
                           columns={columns}
                           onAlbumReleaseSelect={onAlbumReleaseSelect}
-                          {...item.album}
                         />
                       );
                     })
