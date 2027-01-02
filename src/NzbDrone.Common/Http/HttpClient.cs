@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Cache;
@@ -41,6 +42,8 @@ namespace NzbDrone.Common.Http
     public class HttpClient : IHttpClient
     {
         private const int MaxRedirects = 5;
+
+        private static readonly SemaphoreSlim MoveSemaphore = new SemaphoreSlim(1, 1);
 
         private readonly Logger _logger;
         private readonly IRateLimitService _rateLimitService;
@@ -263,7 +266,8 @@ namespace NzbDrone.Common.Http
 
         public async Task DownloadFileAsync(string url, string fileName)
         {
-            var fileNamePart = fileName + ".part";
+            // Unique per call, so concurrent downloads to the same destination don't share a partial file
+            var fileNamePart = $"{fileName}.{Guid.NewGuid():N}.part";
 
             try
             {
@@ -292,12 +296,18 @@ namespace NzbDrone.Common.Http
 
                 stopWatch.Stop();
 
-                if (File.Exists(fileName))
+                // Windows denies access when two moves replace the same file at once
+                await MoveSemaphore.WaitAsync();
+
+                try
                 {
-                    File.Delete(fileName);
+                    File.Move(fileNamePart, fileName, true);
+                }
+                finally
+                {
+                    MoveSemaphore.Release();
                 }
 
-                File.Move(fileNamePart, fileName);
                 _logger.Debug("Downloading Completed. took {0:0}s", stopWatch.Elapsed.Seconds);
             }
             finally
